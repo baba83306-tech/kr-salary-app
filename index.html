@@ -387,7 +387,7 @@
       <div style="text-align:center;margin-top:14px;">
         <button id="gateForgotBtn" type="button" style="font-size:12px;font-weight:600;color:#4f46e5;">🔑 Password မေ့သွားပါသလား? (Reset Link ပို့ရန်)</button>
       </div>
-      <div id="gateVersionBadge" style="text-align:center;margin-top:10px;font-size:11px;font-weight:600;color:#94a3b8;">Version 24</div>
+      <div id="gateVersionBadge" style="text-align:center;margin-top:10px;font-size:11px;font-weight:600;color:#94a3b8;">Version 25</div>
     </div>
   </div>
 
@@ -1134,7 +1134,7 @@
         updModalBody: 'ဗားရှင်းအသစ် ထွက်ရှိထားပါသည်။ အခုပဲ Update တင်မလား? (မှတ်တမ်းများ မပျောက်ပါ)',
         updYesBtn: 'Yes (တင်မည်)',
         updNoBtn: 'No (နောက်မှ)',
-        versionLabel: 'ယခု Version 24',
+        versionLabel: 'ယခု Version 25',
         logoutBtnText: 'Logout ထွက်မည်',
 
         appTitle: 'ကိုရီးယား လစာတွက် ပြက္ခဒိန်',
@@ -1277,7 +1277,7 @@
         updModalBody: 'A new version is ready. Would you like to update now? (Your records are safe)',
         updYesBtn: 'Yes (Update)',
         updNoBtn: 'No (Later)',
-        versionLabel: 'Current Version 24',
+        versionLabel: 'Current Version 25',
         logoutBtnText: 'Logout',
 
         appTitle: 'Korea Salary Calendar',
@@ -1420,7 +1420,7 @@
         updModalBody: '새 버전이 출시되었습니다. 지금 업데이트하시겠습니까? (기록은 안전합니다)',
         updYesBtn: '예 (업데이트)',
         updNoBtn: '아니오 (나중에)',
-        versionLabel: '현재 버전 24',
+        versionLabel: '현재 버전 25',
         logoutBtnText: '로그아웃',
 
         appTitle: '한국 급여 계산 캘린더',
@@ -1562,7 +1562,7 @@
         updModalBody: 'नयाँ भर्सन तयार छ। के अहिले अपडेट गर्ने? (तपाईंको रेकर्ड सुरक्षित रहन्छ)',
         updYesBtn: 'हो (अपडेट)',
         updNoBtn: 'होइन (पछि)',
-        versionLabel: 'हालको भर्सन 24',
+        versionLabel: 'हालको भर्सन 25',
         logoutBtnText: 'लगआउट',
 
         appTitle: 'कोरिया तलब क्यालेन्डर',
@@ -1758,7 +1758,7 @@
         if (location.protocol === 'http:' || location.protocol === 'https:') {
           document.getElementById('pwaManifest').href = './manifest.json';
 
-          const CURRENT_APP_VER = 'v24';
+          const CURRENT_APP_VER = 'v25';
           let _pendingServerVer = null;
 
           function showUpdatePrompt(newVer, forceShow) {
@@ -2414,8 +2414,37 @@
       });
 
       const fileName = `paystub_${state.year}_${pad2(state.month + 1)}.png`;
+      const isAndroid = /Android/i.test(navigator.userAgent || '');
+
+      function triggerDirectDownload(blob) {
+        const url = blob ? URL.createObjectURL(blob) : canvas.toDataURL('image/png');
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = fileName;
+        a.rel = 'noopener';
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        if (blob) setTimeout(() => URL.revokeObjectURL(url), 10000);
+        showToast('✓ 급여명세서 ပုံ (.png) → Downloads / Gallery ထဲ သိမ်းပြီးပါပြီ');
+      }
+
+      if (isAndroid) {
+        // Android: direct PNG download so Chrome saves immediately to Downloads (Gallery -> Download album)
+        if (canvas.toBlob) {
+          canvas.toBlob((blob) => triggerDirectDownload(blob), 'image/png');
+        } else {
+          triggerDirectDownload(null);
+        }
+        return;
+      }
+
+      // iOS / Desktop: use native Share Sheet (iOS "Save Image" to Photos), fallback to direct download
       canvas.toBlob(async (blob) => {
-        if (!blob) return;
+        if (!blob) {
+          triggerDirectDownload(null);
+          return;
+        }
         try {
           const file = new File([blob], fileName, { type: 'image/png' });
           if (navigator.canShare && navigator.canShare({ files: [file] })) {
@@ -2423,16 +2452,10 @@
             showToast('✓ 급여명세서 ပုံသိမ်းပြီးပါပြီ');
             return;
           }
-        } catch (e) {}
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = fileName;
-        document.body.appendChild(a);
-        a.click();
-        a.remove();
-        setTimeout(() => URL.revokeObjectURL(url), 2000);
-        showToast('✓ 급여명세서 ပုံ (.png) သိမ်းပြီးပါပြီ');
+        } catch (e) {
+          if (e && e.name === 'AbortError') return;
+        }
+        triggerDirectDownload(blob);
       }, 'image/png');
     }
 

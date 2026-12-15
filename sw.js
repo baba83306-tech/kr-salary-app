@@ -1,4 +1,4 @@
-const CACHE_NAME = 'kr-salary-cal-v24';
+const CACHE_NAME = 'kr-salary-cal-v25';
 const ASSETS = [
   './',
   './index.html',
