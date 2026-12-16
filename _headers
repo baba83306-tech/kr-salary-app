@@ -1,11 +1,9 @@
-/sw.js
-  Cache-Control: no-cache, no-store, must-revalidate
+/*
+  X-Frame-Options: DENY
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: no-referrer
+  Permissions-Policy: camera=(), microphone=(), geolocation=()
+  Cache-Control: public, max-age=0, must-revalidate
 
 /version.json
-  Cache-Control: no-cache, no-store, must-revalidate
-
-/index.html
-  Cache-Control: no-cache, must-revalidate
-
-/
-  Cache-Control: no-cache, must-revalidate
+  Cache-Control: no-store, no-cache, must-revalidate

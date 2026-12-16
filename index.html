@@ -2,6 +2,8 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self' https://cdn.tailwindcss.com https://fonts.googleapis.com https://fonts.gstatic.com; script-src 'self' 'unsafe-inline' https://cdn.tailwindcss.com https://accounts.google.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob:; frame-src 'self' https://accounts.google.com; connect-src 'self' https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://firestore.googleapis.com https://www.googleapis.com https://accounts.google.com https://baba83306-tech.github.io; base-uri 'self'; form-action 'self';" />
+  <meta name="referrer" content="no-referrer" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#4f46e5" />
   <meta name="mobile-web-app-capable" content="yes" />
@@ -387,7 +389,7 @@
       <div style="text-align:center;margin-top:14px;">
         <button id="gateForgotBtn" type="button" style="font-size:12px;font-weight:600;color:#4f46e5;">🔑 Password မေ့သွားပါသလား? (Reset Link ပို့ရန်)</button>
       </div>
-      <div id="gateVersionBadge" style="text-align:center;margin-top:10px;font-size:11px;font-weight:600;color:#94a3b8;">Version vu2</div>
+      <div id="gateVersionBadge" style="text-align:center;margin-top:10px;font-size:11px;font-weight:600;color:#94a3b8;">Version vu4</div>
     </div>
   </div>
 
@@ -761,7 +763,7 @@
       </div>
       <ol id="installModalSteps" class="space-y-2 text-xs sm:text-sm text-slate-700 list-decimal pl-5"></ol>
       <div class="mt-4 pt-3 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2">
-        <button id="downloadHtmlBtn" type="button" class="px-3.5 py-2 rounded-xl bg-indigo-600 text-white text-xs sm:text-sm font-semibold hover:bg-indigo-700">
+        <button id="downloadHtmlBtn" type="button" class="hidden px-3.5 py-2 rounded-xl bg-indigo-600 text-white text-xs sm:text-sm font-semibold hover:bg-indigo-700">
           ⬇ HTML ဖိုင် ဒေါင်းလုဒ်လုပ်ရန်
         </button>
         <button id="closeInstallModalOkBtn" type="button" class="px-4 py-2 rounded-xl border border-slate-200 text-xs sm:text-sm font-medium text-slate-700 hover:bg-slate-50">
@@ -842,7 +844,7 @@
 
         <details id="fbConfigDetails" class="mt-2">
           <summary class="text-[11px] font-semibold text-amber-800 cursor-pointer">⚙️ Firebase Config (Plug &amp; Play အသင့်ဖြစ်ပြီး - ပြောင်းလိုမှနှိပ်ပါ)</summary>
-          <textarea id="fbConfigInput" rows="3" placeholder='{"apiKey":"AIza...","projectId":"my-app-123"}' class="mt-1.5 w-full px-2.5 py-2 rounded-xl border border-slate-300 text-[11px] bg-white"></textarea>
+          <textarea id="fbConfigInput" readonly disabled rows="3" placeholder='{"apiKey":"AIza...","projectId":"my-app-123"}' class="mt-1.5 w-full px-2.5 py-2 rounded-xl border border-slate-300 text-[11px] bg-white"></textarea>
           <button id="fbSaveConfigBtn" type="button" class="mt-1.5 w-full px-3 py-2 rounded-xl bg-amber-600 text-white text-xs font-semibold hover:bg-amber-700" style="background-color:#d97706;color:#ffffff;">Save Config</button>
         </details>
 
@@ -1173,7 +1175,7 @@
         updModalBody: 'ဗားရှင်းအသစ် ထွက်ရှိထားပါသည်။ အခုပဲ Update တင်မလား? (မှတ်တမ်းများ မပျောက်ပါ)',
         updYesBtn: 'Yes (တင်မည်)',
         updNoBtn: 'No (နောက်မှ)',
-        versionLabel: 'ယခု Version vu2',
+        versionLabel: 'ယခု Version vu4',
         logoutBtnText: 'Logout ထွက်မည်',
 
         appTitle: 'ကိုရီးယား လစာတွက် ပြက္ခဒိန်',
@@ -1303,7 +1305,7 @@
         gateNamePlaceholder: 'e.g. THANT ZIN TUN',
         gateEmailLabel: 'Gmail / Email',
         gatePassLabel: 'Password (min 6 characters)',
-        gateSaveLoginText: 'Save Login (Auto-fill Gmail & Password by Name next time)',
+        gateSaveLoginText: 'Remember Name & Gmail (Password is never stored)',
         gateLoginBtn: 'Login',
         gateSignupBtn: 'Sign Up',
         gateForgotBtn: '🔑 Forgot Password? (Send Reset Link)',
@@ -1316,7 +1318,7 @@
         updModalBody: 'A new version is ready. Would you like to update now? (Your records are safe)',
         updYesBtn: 'Yes (Update)',
         updNoBtn: 'No (Later)',
-        versionLabel: 'Current Version vu2',
+        versionLabel: 'Current Version vu4',
         logoutBtnText: 'Logout',
 
         appTitle: 'Korea Salary Calendar',
@@ -1459,7 +1461,7 @@
         updModalBody: '새 버전이 출시되었습니다. 지금 업데이트하시겠습니까? (기록은 안전합니다)',
         updYesBtn: '예 (업데이트)',
         updNoBtn: '아니오 (나중에)',
-        versionLabel: '현재 버전 vu2',
+        versionLabel: '현재 버전 vu4',
         logoutBtnText: '로그아웃',
 
         appTitle: '한국 급여 계산 캘린더',
@@ -1601,7 +1603,7 @@
         updModalBody: 'नयाँ भर्सन तयार छ। के अहिले अपडेट गर्ने? (तपाईंको रेकर्ड सुरक्षित रहन्छ)',
         updYesBtn: 'हो (अपडेट)',
         updNoBtn: 'होइन (पछि)',
-        versionLabel: 'हालको भर्सन vu2',
+        versionLabel: 'हालको भर्सन vu4',
         logoutBtnText: 'लगआउट',
 
         appTitle: 'कोरिया तलब क्यालेन्डर',
@@ -1798,7 +1800,7 @@
         if (location.protocol === 'http:' || location.protocol === 'https:') {
           document.getElementById('pwaManifest').href = './manifest.json';
 
-          const CURRENT_APP_VER = 'vu2';
+          const CURRENT_APP_VER = 'vu4';
           const STAGED_CACHE_NAME = 'kr-salary-staged-update';
           const STAGED_VER_KEY = 'kr_staged_update_ver';
           let _pendingServerVer = null;
@@ -1944,7 +1946,7 @@
               if (!res.ok) return;
               const data = await res.json();
               if (data && data.version && data.version !== CURRENT_APP_VER) {
-                // Always pre-download/replace staged cache with newest server version
+                // Always pre-download/replace staged cache with newest server version and ask Yes/No
                 stageUpdateInPhone(data.version);
                 showUpdatePrompt(data.version, !!manual);
               } else {
@@ -2229,7 +2231,7 @@
       _setTxt('updNoBtn', tr.updNoBtn);
       _setTxt('gateVersionBadge', tr.versionLabel);
       const _stVer = (() => { try { return localStorage.getItem('kr_staged_update_ver') || ''; } catch (e) { return ''; } })();
-      if (_stVer && _stVer !== 'vu2') {
+      if (_stVer && _stVer !== 'vu4') {
         _setTxt('appVersionBadge', '⬇️ ' + _stVer + ' Ready (Tap to Update)');
       } else {
         _setTxt('appVersionBadge', '🏷️ ' + tr.versionLabel);
@@ -2767,7 +2769,7 @@
         const saveChk = document.getElementById('gateSaveLoginChk');
         const resolvedName = name || getSavedUserName() || (data.email ? data.email.split('@')[0] : 'User');
         if (saveChk && saveChk.checked) {
-          saveLoginProfile(resolvedName, email, password);
+          saveLoginProfile(resolvedName, email);
         }
         setFbAuth(authObj);
         await fbSmartSync(mode === 'login');
@@ -3260,21 +3262,36 @@
 
     const FB_CONFIG_KEY = 'kr_salary_fb_config';
     const FB_AUTH_KEY = 'kr_salary_fb_auth';
-    const DEFAULT_FB_CONFIG = {
+    const DEFAULT_FB_CONFIG = Object.freeze({
       apiKey: "AIzaSyDZWAyQnExr2d6DnB0l01w6BpUvRk9fTCg",
       projectId: "ot-app-fa1a2"
-    };
+    });
+    const OFFICIAL_HOSTS = Object.freeze(['baba83306-tech.github.io', 'localhost', '127.0.0.1']);
 
     function getFbConfig() {
-      try {
-        const raw = localStorage.getItem(FB_CONFIG_KEY);
-        if (raw) {
-          const parsed = JSON.parse(raw);
-          if (parsed && parsed.apiKey && parsed.projectId) return parsed;
-        }
-      } catch (e) {}
       return DEFAULT_FB_CONFIG;
     }
+
+    function isCloudOriginAllowed() {
+      try {
+        const h = (window.location.hostname || '').toLowerCase();
+        const p = (window.location.protocol || '').toLowerCase();
+        if (p === 'file:') return false;
+        return OFFICIAL_HOSTS.includes(h);
+      } catch (e) { return false; }
+    }
+
+    // Anti-tamper & inspect deterrents
+    document.addEventListener('contextmenu', (e) => {
+      const tag = (e.target && e.target.tagName || '').toLowerCase();
+      if (tag !== 'input' && tag !== 'textarea') e.preventDefault();
+    });
+    document.addEventListener('keydown', (e) => {
+      const k = (e.key || '').toUpperCase();
+      if (k === 'F12' || ((e.ctrlKey || e.metaKey) && e.shiftKey && ['I', 'J', 'C'].includes(k)) || ((e.ctrlKey || e.metaKey) && k === 'U')) {
+        e.preventDefault();
+      }
+    });
 
     function getFbAuth() {
       try {
@@ -3291,14 +3308,27 @@
         return raw ? JSON.parse(raw) : {};
       } catch (e) { return {}; }
     }
-    function saveLoginProfile(name, email, password) {
+    function saveLoginProfile(name, email) {
       const cleanName = (name || '').trim();
-      if (!cleanName || !email || !password) return;
+      if (!cleanName || !email) return;
       const profiles = getSavedProfiles();
-      profiles[cleanName.toLowerCase()] = { name: cleanName, email, password };
+      profiles[cleanName.toLowerCase()] = { name: cleanName, email };
       try { localStorage.setItem(SAVED_PROFILES_KEY, JSON.stringify(profiles)); } catch (e) {}
       renderSavedProfileChips();
     }
+    (function scrubLegacyPasswords() {
+      try {
+        const profiles = getSavedProfiles();
+        let changed = false;
+        Object.keys(profiles).forEach((k) => {
+          if (profiles[k] && 'password' in profiles[k]) {
+            delete profiles[k].password;
+            changed = true;
+          }
+        });
+        if (changed) localStorage.setItem(SAVED_PROFILES_KEY, JSON.stringify(profiles));
+      } catch (e) {}
+    })();
     function renderSavedProfileChips() {
       const box = document.getElementById('gateSavedChips');
       if (!box) return;
@@ -3318,7 +3348,7 @@
           if (prof) {
             document.getElementById('gateNameInput').value = prof.name;
             document.getElementById('gateEmailInput').value = prof.email;
-            document.getElementById('gatePassInput').value = prof.password;
+            document.getElementById('gatePassInput').value = '';
             document.getElementById('gateStatusText').textContent = '✓ Saved Login ဖြည့်ပြီးပါပြီ';
             document.getElementById('gateStatusText').className = 'text-xs text-emerald-700 min-h-[18px]';
           }
@@ -3474,6 +3504,10 @@
     }
 
     async function fbUploadToFirestore(silent = false) {
+      if (!isCloudOriginAllowed()) {
+        if (!silent) showToast('⚠️ Official App မဟုတ်၍ Cloud Sync ပိတ်ထားပါသည်');
+        return;
+      }
       const cfg = getFbConfig();
       const auth = await ensureFreshFbToken();
       if (!cfg || !auth) return;
@@ -3481,7 +3515,7 @@
       const resolvedName = (state.userName || getSavedUserName() || auth.displayName || (auth.email ? auth.email.split('@')[0] : 'User')).trim();
       const payloadStr = JSON.stringify({
         version: 1,
-        appVersion: 'vu2',
+        appVersion: 'vu4',
         exportedAt: nowIso,
         userName: resolvedName,
         email: auth.email || '',
@@ -3504,7 +3538,7 @@
               updatedAt: { stringValue: nowIso },
               userName: { stringValue: resolvedName },
               email: { stringValue: auth.email || '' },
-              appVersion: { stringValue: 'vu2' }
+              appVersion: { stringValue: 'vu4' }
             }
           })
         });
@@ -4112,7 +4146,7 @@
       document.getElementById('closeInstallModalOkBtn').addEventListener('click', () => {
         document.getElementById('installModal').classList.add('hidden');
       });
-      document.getElementById('downloadHtmlBtn').addEventListener('click', downloadStandaloneHtml);
+      document.getElementById('downloadHtmlBtn').addEventListener('click', () => showToast('🔒 Security Policy အရ ပိတ်ထားပါသည်'));
 
       try {
         const savedCid = localStorage.getItem(CLIENT_ID_STORAGE_KEY);
@@ -4142,10 +4176,10 @@
         const prof = getSavedProfiles()[key];
         if (prof) {
           document.getElementById('gateEmailInput').value = prof.email;
-          document.getElementById('gatePassInput').value = prof.password;
+          document.getElementById('gatePassInput').value = '';
           const st = document.getElementById('gateStatusText');
           if (st) {
-            st.textContent = '✓ Saved Login (Gmail & Password) Auto ဖြည့်ပြီးပါပြီ';
+            st.textContent = '✓ Saved Email ဖြည့်ပြီးပါပြီ (Password ထည့်ပါ)';
             st.className = 'text-xs text-emerald-700 min-h-[18px]';
           }
         }
