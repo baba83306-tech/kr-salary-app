@@ -1,4 +1,5 @@
-const CACHE_NAME = 'kr-salary-cal-vu1';
+const CACHE_NAME = 'kr-salary-cal-vu2';
+const STAGED_CACHE_NAME = 'kr-salary-staged-update';
 const ASSETS = [
   './',
   './index.html',
@@ -25,7 +26,7 @@ self.addEventListener('install', (event) => {
 self.addEventListener('activate', (event) => {
   event.waitUntil(
     caches.keys().then((keys) =>
-      Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k)))
+      Promise.all(keys.filter((k) => k !== CACHE_NAME && k !== STAGED_CACHE_NAME).map((k) => caches.delete(k)))
     )
   );
   self.clients.claim();
@@ -41,7 +42,6 @@ self.addEventListener('fetch', (event) => {
   if (event.request.method !== 'GET') return;
   const reqUrl = new URL(event.request.url);
 
-  // Never cache version.json or sw.js
   if (reqUrl.pathname.endsWith('/version.json') || reqUrl.pathname.endsWith('/sw.js')) {
     event.respondWith(fetch(event.request, { cache: 'no-store' }));
     return;
@@ -49,7 +49,21 @@ self.addEventListener('fetch', (event) => {
 
   const isHtml = event.request.mode === 'navigate' || reqUrl.pathname.endsWith('/') || reqUrl.pathname.endsWith('.html');
   if (isHtml) {
-    // If user clicked Yes (Update) with ?v=..., ALWAYS fetch fresh from network and update cache
+    // Offline staged install: serve pre-downloaded staged index.html
+    if (reqUrl.searchParams.has('staged')) {
+      event.respondWith(
+        caches.open(STAGED_CACHE_NAME).then((sc) => sc.match('./index.html')).then((stagedResp) => {
+          if (stagedResp) {
+            const clone = stagedResp.clone();
+            caches.open(CACHE_NAME).then((c) => { c.put('./index.html', clone.clone()); c.put('./', clone); });
+            return stagedResp;
+          }
+          return fetch(event.request, { cache: 'no-store' }).catch(() => caches.match('./index.html'));
+        })
+      );
+      return;
+    }
+
     if (reqUrl.searchParams.has('v')) {
       event.respondWith(
         fetch(event.request, { cache: 'no-store' }).then((resp) => {
@@ -61,12 +75,11 @@ self.addEventListener('fetch', (event) => {
             });
           }
           return resp;
-        }).catch(() => caches.match('./index.html'))
+        }).catch(() => caches.open(STAGED_CACHE_NAME).then((sc) => sc.match('./index.html')).then((s) => s || caches.match('./index.html')))
       );
       return;
     }
 
-    // Cache-First for normal opens so current version stays active until user approves Yes/No update prompt
     event.respondWith(
       caches.match(event.request, { ignoreSearch: true }).then((cached) => {
         if (cached) return cached;

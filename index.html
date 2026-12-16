@@ -387,7 +387,7 @@
       <div style="text-align:center;margin-top:14px;">
         <button id="gateForgotBtn" type="button" style="font-size:12px;font-weight:600;color:#4f46e5;">🔑 Password မေ့သွားပါသလား? (Reset Link ပို့ရန်)</button>
       </div>
-      <div id="gateVersionBadge" style="text-align:center;margin-top:10px;font-size:11px;font-weight:600;color:#94a3b8;">Version vu1</div>
+      <div id="gateVersionBadge" style="text-align:center;margin-top:10px;font-size:11px;font-weight:600;color:#94a3b8;">Version vu2</div>
     </div>
   </div>
 
@@ -519,13 +519,16 @@
       </div>
     </section>
 
-    <!-- 5-Category Paystub Breakdown (기본 / 연장 / 휴일 / 주휴 / 식사) -->
+    <!-- 5-Category Paystub Breakdown (기본 / 연장 / 휴일 / 주휴 / 식사) — Collapsible -->
     <section id="paystubBreakdownCard" class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm mb-6">
-      <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
-        <h2 id="bdTitle" class="text-xs sm:text-sm font-bold text-slate-800">📊 လစာခွဲခြမ်းစိတ်ဖြာချက် (기본 / 연장 / 휴일 / 주휴 / 식사)</h2>
+      <button id="toggleBreakdownBtn" type="button" class="w-full flex flex-wrap items-center justify-between gap-2 text-left">
+        <div class="flex items-center gap-2">
+          <h2 id="bdTitle" class="text-xs sm:text-sm font-bold text-slate-800">📊 လစာခွဲခြမ်းစိတ်ဖြာချက် (기본 / 연장 / 휴일 / 주휴 / 식사)</h2>
+          <span id="bdChevron" class="text-xs font-bold text-slate-500 px-1.5 py-0.5 rounded-md bg-slate-100">▾</span>
+        </div>
         <span id="bdRateNote" class="text-[11px] text-slate-500">10,320 ₩/h · OT 1.5x · နှိပ်၍စာရင်းကြည့်ရန်</span>
-      </div>
-      <div class="grid grid-cols-2 lg:grid-cols-5 gap-2.5">
+      </button>
+      <div id="paystubBreakdownBody" class="grid grid-cols-2 lg:grid-cols-5 gap-2.5 mt-3">
         <button type="button" data-bd-type="basic" class="text-left p-3 rounded-xl bg-indigo-50 border border-indigo-200 hover:shadow-sm transition-shadow">
           <div id="bdBasicLabel" class="text-xs sm:text-sm font-bold text-indigo-700">အခြေခံနာရီ (기본)</div>
           <div id="bdBasicHours" class="text-sm font-bold text-slate-900 mt-1">0h</div>
@@ -650,20 +653,39 @@
           <!-- Per-day Plus OT ON / OFF -->
           <div class="mt-3.5">
             <div class="flex items-center justify-between mb-1.5">
-              <label id="dayPlusOtLabel" class="block text-xs font-semibold text-slate-700">ထိုနေ့ Plus OT (1h)</label>
+              <label id="dayPlusOtLabel" class="block text-xs font-semibold text-slate-700">ထိုနေ့ Plus OT (30m / 1h)</label>
               <button id="dayPlusOtAutoBtn" type="button" class="text-[11px] text-indigo-600 hover:underline font-medium">Auto</button>
             </div>
-            <div class="grid grid-cols-2 gap-2">
-              <button id="dayPlusOtOnBtn" type="button" class="px-3 py-2 rounded-xl text-xs font-semibold border transition-colors">
-                ✓ Plus OT ON (1h)
+            <div class="grid grid-cols-3 gap-2">
+              <button id="dayPlusOtHalfBtn" type="button" class="px-2 py-2 rounded-xl text-xs font-semibold border transition-colors">
+                ✓ 30m
               </button>
-              <button id="dayPlusOtOffBtn" type="button" class="px-3 py-2 rounded-xl text-xs font-semibold border transition-colors">
-                ✕ Plus OT OFF (0h)
+              <button id="dayPlusOtOnBtn" type="button" class="px-2 py-2 rounded-xl text-xs font-semibold border transition-colors">
+                ✓ 1h
+              </button>
+              <button id="dayPlusOtOffBtn" type="button" class="px-2 py-2 rounded-xl text-xs font-semibold border transition-colors">
+                ✕ OFF
               </button>
             </div>
           </div>
 
           </details>
+
+          <!-- Sat & Sun Per-Day Meal Allowance (ထမင်းဖိုး 10,000 ₩) ON / OFF -->
+          <div id="dayMealSection" class="hidden mt-3 p-3 rounded-xl bg-amber-50/70 border border-amber-200">
+            <div class="flex items-center justify-between mb-1.5">
+              <label id="dayMealLabel" class="block text-xs font-bold text-amber-900">🍚 ထမင်းဖိုး (식사 10,000 ₩)</label>
+              <button id="dayMealAutoBtn" type="button" class="text-[11px] text-indigo-600 hover:underline font-semibold">Auto (≥8h)</button>
+            </div>
+            <div class="grid grid-cols-2 gap-2">
+              <button id="dayMealOnBtn" type="button" class="px-3 py-2 rounded-xl text-xs font-semibold border transition-colors">
+                ✓ ON (10,000 ₩)
+              </button>
+              <button id="dayMealOffBtn" type="button" class="px-3 py-2 rounded-xl text-xs font-semibold border transition-colors">
+                ✕ OFF (0 ₩)
+              </button>
+            </div>
+          </div>
 
           <!-- OT Hours & Minutes Select Dropdowns -->
           <div class="mt-4">
@@ -1151,7 +1173,7 @@
         updModalBody: 'ဗားရှင်းအသစ် ထွက်ရှိထားပါသည်။ အခုပဲ Update တင်မလား? (မှတ်တမ်းများ မပျောက်ပါ)',
         updYesBtn: 'Yes (တင်မည်)',
         updNoBtn: 'No (နောက်မှ)',
-        versionLabel: 'ယခု Version vu1',
+        versionLabel: 'ယခု Version vu2',
         logoutBtnText: 'Logout ထွက်မည်',
 
         appTitle: 'ကိုရီးယား လစာတွက် ပြက္ခဒိန်',
@@ -1294,7 +1316,7 @@
         updModalBody: 'A new version is ready. Would you like to update now? (Your records are safe)',
         updYesBtn: 'Yes (Update)',
         updNoBtn: 'No (Later)',
-        versionLabel: 'Current Version vu1',
+        versionLabel: 'Current Version vu2',
         logoutBtnText: 'Logout',
 
         appTitle: 'Korea Salary Calendar',
@@ -1437,7 +1459,7 @@
         updModalBody: '새 버전이 출시되었습니다. 지금 업데이트하시겠습니까? (기록은 안전합니다)',
         updYesBtn: '예 (업데이트)',
         updNoBtn: '아니오 (나중에)',
-        versionLabel: '현재 버전 vu1',
+        versionLabel: '현재 버전 vu2',
         logoutBtnText: '로그아웃',
 
         appTitle: '한국 급여 계산 캘린더',
@@ -1579,7 +1601,7 @@
         updModalBody: 'नयाँ भर्सन तयार छ। के अहिले अपडेट गर्ने? (तपाईंको रेकर्ड सुरक्षित रहन्छ)',
         updYesBtn: 'हो (अपडेट)',
         updNoBtn: 'होइन (पछि)',
-        versionLabel: 'हालको भर्सन vu1',
+        versionLabel: 'हालको भर्सन vu2',
         logoutBtnText: 'लगआउट',
 
         appTitle: 'कोरिया तलब क्यालेन्डर',
@@ -1707,7 +1729,8 @@
       hourlyRate: 10320,
       hoursPerDay: 8,
       otMultiplier: 1.5,
-      otherOtEnabled: true
+      otherOtEnabled: true,
+      otherOtHours: 1
     };
 
     const STORAGE_KEY = 'kr_salary_cal_v1';
@@ -1775,9 +1798,58 @@
         if (location.protocol === 'http:' || location.protocol === 'https:') {
           document.getElementById('pwaManifest').href = './manifest.json';
 
-          const CURRENT_APP_VER = 'vu1';
+          const CURRENT_APP_VER = 'vu2';
+          const STAGED_CACHE_NAME = 'kr-salary-staged-update';
+          const STAGED_VER_KEY = 'kr_staged_update_ver';
           let _pendingServerVer = null;
           let _isApplyingUpdate = false;
+
+          function getStagedVer() {
+            try { return localStorage.getItem(STAGED_VER_KEY) || ''; } catch (e) { return ''; }
+          }
+
+          function refreshVersionBadgeWithStaged() {
+            const staged = getStagedVer();
+            const hasReady = staged && staged !== CURRENT_APP_VER;
+            const badge = document.getElementById('appVersionBadge');
+            const gBadge = document.getElementById('gateVersionBadge');
+            if (hasReady) {
+              if (badge) {
+                badge.textContent = '⬇️ ' + staged + ' Ready (Tap to Update)';
+                badge.className = 'inline-flex items-center gap-1 text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-indigo-600 text-white border border-indigo-700 shadow-sm';
+              }
+              if (gBadge) {
+                gBadge.textContent = '⬇️ Update Ready: ' + staged + ' (Tap to Install)';
+                gBadge.style.color = '#4f46e5';
+              }
+            }
+          }
+
+          async function stageUpdateInPhone(newVer) {
+            if (!newVer || newVer === CURRENT_APP_VER) return;
+            const prevStaged = getStagedVer();
+            if (prevStaged === newVer) {
+              refreshVersionBadgeWithStaged();
+              return;
+            }
+            try {
+              if ('caches' in window) {
+                // Replace any older staged version with the newest version only
+                await caches.delete(STAGED_CACHE_NAME);
+                const cache = await caches.open(STAGED_CACHE_NAME);
+                const ts = Date.now();
+                const files = ['./index.html', './sw.js', './manifest.json'];
+                await Promise.all(files.map(async (f) => {
+                  try {
+                    const r = await fetch(f + '?t=' + ts, { cache: 'no-store' });
+                    if (r && r.ok) await cache.put(f, r.clone());
+                  } catch (e) {}
+                }));
+              }
+              try { localStorage.setItem(STAGED_VER_KEY, newVer); } catch (e) {}
+              refreshVersionBadgeWithStaged();
+            } catch (e) {}
+          }
 
           function showUpdatePrompt(newVer, forceShow) {
             try {
@@ -1805,21 +1877,27 @@
             try {
               sessionStorage.removeItem('kr_dismissed_ver');
               sessionStorage.removeItem('kr_dismissed_at');
+              localStorage.removeItem(STAGED_VER_KEY);
             } catch (e) {}
             try {
-              if ('caches' in window) {
-                const keys = await caches.keys();
-                await Promise.all(keys.map(k => caches.delete(k)));
+              if (navigator.onLine) {
+                if ('caches' in window) {
+                  const keys = await caches.keys();
+                  await Promise.all(keys.map(k => caches.delete(k)));
+                }
+                if ('serviceWorker' in navigator) {
+                  const regs = await navigator.serviceWorker.getRegistrations();
+                  await Promise.all(regs.map(r => r.unregister().catch(() => {})));
+                }
+                const ts = Date.now();
+                await fetch('./index.html?v=' + ts, { cache: 'no-store' }).catch(() => {});
+                window.location.replace(window.location.pathname + '?v=' + ts + window.location.hash);
+                return;
+              } else {
+                // Offline install from phone's pre-downloaded staged cache
+                window.location.replace(window.location.pathname + '?staged=1&v=' + Date.now() + window.location.hash);
+                return;
               }
-              if ('serviceWorker' in navigator) {
-                const regs = await navigator.serviceWorker.getRegistrations();
-                await Promise.all(regs.map(r => r.unregister().catch(() => {})));
-              }
-              // Pre-fetch fresh index.html with cache-busting so iOS/GitHub Pages CDN serves the new version
-              const ts = Date.now();
-              await fetch('./index.html?v=' + ts, { cache: 'no-store' }).catch(() => {});
-              window.location.replace(window.location.pathname + '?v=' + ts + window.location.hash);
-              return;
             } catch (e) {}
             window.location.replace(window.location.pathname + '?v=' + Date.now() + window.location.hash);
           }
@@ -1828,27 +1906,61 @@
           const _updNo = document.getElementById('updNoBtn');
           if (_updYes) _updYes.addEventListener('click', applyApprovedUpdate);
           if (_updNo) _updNo.addEventListener('click', () => {
+            const verToStage = _pendingServerVer;
             try {
-              if (_pendingServerVer) {
-                sessionStorage.setItem('kr_dismissed_ver', _pendingServerVer);
+              if (verToStage) {
+                sessionStorage.setItem('kr_dismissed_ver', verToStage);
                 sessionStorage.setItem('kr_dismissed_at', String(Date.now()));
               }
             } catch (e) {}
             const m = document.getElementById('updatePromptModal');
             if (m) m.classList.add('hidden');
+            if (verToStage) {
+              stageUpdateInPhone(verToStage).then(() => {
+                if (typeof showToast === 'function') {
+                  showToast('⬇️ ' + verToStage + ' ကို ဖုန်းထဲ Save ထားပြီးပါပြီ (Version ခလုတ်နှိပ်၍ အချိန်မရွေး တင်နိုင်ပါသည်)');
+                }
+              });
+            }
           });
 
           async function checkServerAppVersion(manual) {
+            const existingStaged = getStagedVer();
+            if (existingStaged && existingStaged === CURRENT_APP_VER) {
+              try { localStorage.removeItem(STAGED_VER_KEY); } catch (e) {}
+              if ('caches' in window) caches.delete(STAGED_CACHE_NAME).catch(() => {});
+            } else if (existingStaged) {
+              refreshVersionBadgeWithStaged();
+            }
+
+            if (!navigator.onLine) {
+              if (manual && existingStaged && existingStaged !== CURRENT_APP_VER) {
+                showUpdatePrompt(existingStaged, true);
+              }
+              return;
+            }
             try {
               const res = await fetch('./version.json?t=' + Date.now(), { cache: 'no-store' });
               if (!res.ok) return;
               const data = await res.json();
               if (data && data.version && data.version !== CURRENT_APP_VER) {
+                // Always pre-download/replace staged cache with newest server version
+                stageUpdateInPhone(data.version);
                 showUpdatePrompt(data.version, !!manual);
-              } else if (manual && typeof showToast === 'function') {
-                showToast('Latest (' + CURRENT_APP_VER + ')');
+              } else {
+                if (existingStaged) {
+                  try { localStorage.removeItem(STAGED_VER_KEY); } catch (e) {}
+                  if ('caches' in window) caches.delete(STAGED_CACHE_NAME).catch(() => {});
+                }
+                if (manual && typeof showToast === 'function') {
+                  showToast('Latest (' + CURRENT_APP_VER + ')');
+                }
               }
-            } catch (e) {}
+            } catch (e) {
+              if (manual && existingStaged && existingStaged !== CURRENT_APP_VER) {
+                showUpdatePrompt(existingStaged, true);
+              }
+            }
           }
 
           ['appVersionBadge', 'gateVersionBadge'].forEach((id) => {
@@ -1931,7 +2043,8 @@
               hourlyRate: Number(parsed.settings.hourlyRate) >= 0 ? Number(parsed.settings.hourlyRate) : DEFAULT_SETTINGS.hourlyRate,
               hoursPerDay: Number(parsed.settings.hoursPerDay) > 0 ? Number(parsed.settings.hoursPerDay) : DEFAULT_SETTINGS.hoursPerDay,
               otMultiplier: Number(parsed.settings.otMultiplier) >= 1 ? Number(parsed.settings.otMultiplier) : DEFAULT_SETTINGS.otMultiplier,
-              otherOtEnabled: parsed.settings.otherOtEnabled !== undefined ? Boolean(parsed.settings.otherOtEnabled) : true
+              otherOtEnabled: parsed.settings.otherOtEnabled !== undefined ? Boolean(parsed.settings.otherOtEnabled) : true,
+              otherOtHours: Number(parsed.settings.otherOtHours) === 0.5 ? 0.5 : 1
             };
           }
           if (parsed.entries && typeof parsed.entries === 'object') {
@@ -1994,18 +2107,33 @@
       const otHours = Math.max(0, Math.min(12, Number(entry.otHours) || 0));
       const otMinutes = Math.max(0, Math.min(55, Math.floor((Number(entry.otMinutes) || 0) / 5) * 5));
 
-      // Plus OT (1h):
-      // - Per-day override (true/false) takes precedence if set; otherwise auto rule when global Plus OT is enabled
+      // Plus OT (30m = 0.5h or 1h):
+      // - Per-day override (0.5 / 1 / 0 / true / false) takes precedence; otherwise global setting
+      const globalPlusHrs = Number(state.settings.otherOtHours) === 0.5 ? 0.5 : 1;
       let autoPlusOt = 0;
       if (state.settings.otherOtEnabled) {
         const isMonFriWorkday = dayOfWeek >= 1 && dayOfWeek <= 5 && !holidayObj;
         if (isMonFriWorkday && baseHours >= 8) {
-          autoPlusOt = 1;
+          autoPlusOt = globalPlusHrs;
         }
       }
-      const otherOtHours = (entry.plusOtOverride !== null && entry.plusOtOverride !== undefined)
-        ? (entry.plusOtOverride ? 1 : 0)
-        : autoPlusOt;
+      let otherOtHours = autoPlusOt;
+      if (entry.plusOtOverride !== null && entry.plusOtOverride !== undefined) {
+        if (entry.plusOtOverride === 0.5) otherOtHours = 0.5;
+        else if (entry.plusOtOverride === 1 || entry.plusOtOverride === true) otherOtHours = 1;
+        else otherOtHours = 0;
+      }
+
+      // Sat & Sun per-day meal allowance (10,000 KRW):
+      // - Per-day mealOverride (true/false) takes precedence; otherwise Auto (OT >= 8h = 480 mins)
+      const isSatOrSunDay = isSaturday || isSunday;
+      const dayOtTotalMins = (otHours * 60) + otMinutes;
+      let hasMeal = false;
+      if (isSatOrSunDay) {
+        if (entry.mealOverride === true) hasMeal = true;
+        else if (entry.mealOverride === false) hasMeal = false;
+        else hasMeal = dayOtTotalMins >= 480;
+      }
 
       return {
         isoDate,
@@ -2021,6 +2149,8 @@
         otHours,
         otMinutes,
         otherOtHours,
+        hasMeal,
+        mealOverride: entry.mealOverride !== undefined ? entry.mealOverride : null,
         note: entry.note || ''
       };
     }
@@ -2098,7 +2228,12 @@
       _setTxt('updYesBtn', tr.updYesBtn);
       _setTxt('updNoBtn', tr.updNoBtn);
       _setTxt('gateVersionBadge', tr.versionLabel);
-      _setTxt('appVersionBadge', '🏷️ ' + tr.versionLabel);
+      const _stVer = (() => { try { return localStorage.getItem('kr_staged_update_ver') || ''; } catch (e) { return ''; } })();
+      if (_stVer && _stVer !== 'vu2') {
+        _setTxt('appVersionBadge', '⬇️ ' + _stVer + ' Ready (Tap to Update)');
+      } else {
+        _setTxt('appVersionBadge', '🏷️ ' + tr.versionLabel);
+      }
       _setTxt('headerLogoutText', tr.logoutBtnText);
       const _langMap = { en: 'English', my: 'မြန်မာ', ko: '한국어', ne: 'नेपाली' };
       _setTxt('gateLangCurrentLabel', 'Language · ' + (_langMap[state.lang] || 'English'));
@@ -2140,8 +2275,11 @@
 
       const otherBtn = document.getElementById('otherOtToggleBtn');
       if (state.settings.otherOtEnabled) {
-        otherBtn.textContent = tr.otherOtOn;
-        otherBtn.className = 'text-xs font-semibold px-2.5 py-0.5 rounded-full border transition-colors bg-violet-100 text-violet-800 border-violet-300';
+        const isHalf = Number(state.settings.otherOtHours) === 0.5;
+        otherBtn.textContent = isHalf ? 'ON (30m)' : 'ON (1h)';
+        otherBtn.className = isHalf
+          ? 'text-xs font-semibold px-2.5 py-0.5 rounded-full border transition-colors bg-indigo-100 text-indigo-800 border-indigo-300'
+          : 'text-xs font-semibold px-2.5 py-0.5 rounded-full border transition-colors bg-violet-100 text-violet-800 border-violet-300';
       } else {
         otherBtn.textContent = tr.otherOtOff;
         otherBtn.className = 'text-xs font-semibold px-2.5 py-0.5 rounded-full border transition-colors bg-slate-100 text-slate-500 border-slate-200';
@@ -2163,8 +2301,8 @@
       document.getElementById('dayBaseHoursLabel').textContent = tr.dayBaseHoursLabel;
       document.getElementById('dayBaseHoursAutoBtn').textContent = tr.dayPlusOtAutoBtn;
       document.getElementById('dayPlusOtLabel').textContent = tr.dayPlusOtLabel;
-      document.getElementById('dayPlusOtOnBtn').textContent = tr.dayPlusOtOnBtn;
-      document.getElementById('dayPlusOtOffBtn').textContent = tr.dayPlusOtOffBtn;
+      document.getElementById('dayPlusOtOnBtn').textContent = '✓ 1h';
+      document.getElementById('dayPlusOtOffBtn').textContent = '✕ OFF';
       document.getElementById('dayPlusOtAutoBtn').textContent = tr.dayPlusOtAutoBtn;
       document.getElementById('autoSavedBadge').textContent = tr.autoSavedText;
       document.getElementById('statusUnpaidBtn').textContent = tr.statusUnpaidBtn;
@@ -2294,7 +2432,7 @@
           if (hMins > 0) {
             bdLists.holiday.push({ iso: info.isoDate, dow: info.dayOfWeek, mins: hMins, pay: (hMins / 60) * otHourlyRate });
           }
-          if (dayOtMins >= 480) {
+          if (info.hasMeal) {
             mealDaysCount++;
             bdLists.meal.push({ iso: info.isoDate, dow: info.dayOfWeek, mins: dayOtMins, pay: 10000 });
           }
@@ -2526,7 +2664,7 @@
         if (isMonFri) otMins += dayOtMins + dayPlusMins;
         if (isSatOrSun) {
           holMins += dayOtMins + dayPlusMins;
-          if (dayOtMins >= 480) mealCount++;
+          if (info.hasMeal) mealCount++;
         }
       }
 
@@ -2844,14 +2982,41 @@
         }
       }
 
+      const plusHalfBtn = document.getElementById('dayPlusOtHalfBtn');
       const plusOnBtn = document.getElementById('dayPlusOtOnBtn');
       const plusOffBtn = document.getElementById('dayPlusOtOffBtn');
-      if (info.otherOtHours > 0) {
-        plusOnBtn.className = 'px-3 py-2 rounded-xl text-xs font-semibold border transition-colors bg-violet-600 text-white border-violet-600 shadow-sm';
-        plusOffBtn.className = 'px-3 py-2 rounded-xl text-xs font-semibold border transition-colors bg-white text-slate-600 border-slate-200 hover:bg-slate-50';
+      const idleCls = 'px-2 py-2 rounded-xl text-xs font-semibold border transition-colors bg-white text-slate-600 border-slate-200 hover:bg-slate-50';
+      if (info.otherOtHours === 0.5) {
+        if (plusHalfBtn) plusHalfBtn.className = 'px-2 py-2 rounded-xl text-xs font-semibold border transition-colors bg-indigo-600 text-white border-indigo-600 shadow-sm';
+        plusOnBtn.className = idleCls;
+        plusOffBtn.className = idleCls;
+      } else if (info.otherOtHours >= 1) {
+        if (plusHalfBtn) plusHalfBtn.className = idleCls;
+        plusOnBtn.className = 'px-2 py-2 rounded-xl text-xs font-semibold border transition-colors bg-violet-600 text-white border-violet-600 shadow-sm';
+        plusOffBtn.className = idleCls;
       } else {
-        plusOnBtn.className = 'px-3 py-2 rounded-xl text-xs font-semibold border transition-colors bg-white text-slate-600 border-slate-200 hover:bg-slate-50';
-        plusOffBtn.className = 'px-3 py-2 rounded-xl text-xs font-semibold border transition-colors bg-slate-700 text-white border-slate-700 shadow-sm';
+        if (plusHalfBtn) plusHalfBtn.className = idleCls;
+        plusOnBtn.className = idleCls;
+        plusOffBtn.className = 'px-2 py-2 rounded-xl text-xs font-semibold border transition-colors bg-slate-700 text-white border-slate-700 shadow-sm';
+      }
+
+      // Sat & Sun per-day meal allowance section
+      const mealSec = document.getElementById('dayMealSection');
+      const mealOnBtn = document.getElementById('dayMealOnBtn');
+      const mealOffBtn = document.getElementById('dayMealOffBtn');
+      if (mealSec && mealOnBtn && mealOffBtn) {
+        if (info.isSaturday || info.isSunday) {
+          mealSec.classList.remove('hidden');
+          if (info.hasMeal) {
+            mealOnBtn.className = 'px-3 py-2 rounded-xl text-xs font-semibold border transition-colors bg-amber-600 text-white border-amber-600 shadow-sm';
+            mealOffBtn.className = 'px-3 py-2 rounded-xl text-xs font-semibold border transition-colors bg-white text-slate-600 border-slate-200 hover:bg-slate-50';
+          } else {
+            mealOnBtn.className = 'px-3 py-2 rounded-xl text-xs font-semibold border transition-colors bg-white text-slate-600 border-slate-200 hover:bg-slate-50';
+            mealOffBtn.className = 'px-3 py-2 rounded-xl text-xs font-semibold border transition-colors bg-slate-700 text-white border-slate-700 shadow-sm';
+          }
+        } else {
+          mealSec.classList.add('hidden');
+        }
       }
 
       const dayHoursInput = document.getElementById('dayBaseHoursInput');
@@ -2859,7 +3024,8 @@
       const extraBadge = document.getElementById('dayExtraSummaryBadge');
       if (extraBadge) {
         const bTxt = `${Number.isInteger(info.baseHours) ? info.baseHours : Number(info.baseHours.toFixed(1))}h`;
-        extraBadge.textContent = info.otherOtHours > 0 ? `${bTxt} · Plus 1h` : bTxt;
+        const pTxt = info.otherOtHours === 0.5 ? 'Plus 30m' : (info.otherOtHours >= 1 ? 'Plus 1h' : '');
+        extraBadge.textContent = pTxt ? `${bTxt} · ${pTxt}` : bTxt;
       }
 
       const { hourlyRate, hoursPerDay, otMultiplier } = state.settings;
@@ -3315,7 +3481,7 @@
       const resolvedName = (state.userName || getSavedUserName() || auth.displayName || (auth.email ? auth.email.split('@')[0] : 'User')).trim();
       const payloadStr = JSON.stringify({
         version: 1,
-        appVersion: 'vu1',
+        appVersion: 'vu2',
         exportedAt: nowIso,
         userName: resolvedName,
         email: auth.email || '',
@@ -3338,7 +3504,7 @@
               updatedAt: { stringValue: nowIso },
               userName: { stringValue: resolvedName },
               email: { stringValue: auth.email || '' },
-              appVersion: { stringValue: 'vu1' }
+              appVersion: { stringValue: 'vu2' }
             }
           })
         });
@@ -3703,7 +3869,15 @@
       });
 
       document.getElementById('otherOtToggleBtn').addEventListener('click', () => {
-        state.settings.otherOtEnabled = !state.settings.otherOtEnabled;
+        // Cycle: ON (1h) -> ON (30m) -> OFF -> ON (1h)
+        if (!state.settings.otherOtEnabled) {
+          state.settings.otherOtEnabled = true;
+          state.settings.otherOtHours = 1;
+        } else if (Number(state.settings.otherOtHours) !== 0.5) {
+          state.settings.otherOtHours = 0.5;
+        } else {
+          state.settings.otherOtEnabled = false;
+        }
         saveState();
         renderAll();
       });
@@ -3870,15 +4044,54 @@
         renderAll();
       });
 
+      document.getElementById('dayPlusOtHalfBtn').addEventListener('click', () => {
+        updateEntry(state.selectedDate, { plusOtOverride: 0.5 });
+      });
       document.getElementById('dayPlusOtOnBtn').addEventListener('click', () => {
-        updateEntry(state.selectedDate, { plusOtOverride: true });
+        updateEntry(state.selectedDate, { plusOtOverride: 1 });
       });
       document.getElementById('dayPlusOtOffBtn').addEventListener('click', () => {
-        updateEntry(state.selectedDate, { plusOtOverride: false });
+        updateEntry(state.selectedDate, { plusOtOverride: 0 });
       });
       document.getElementById('dayPlusOtAutoBtn').addEventListener('click', () => {
         updateEntry(state.selectedDate, { plusOtOverride: null });
       });
+      document.getElementById('dayMealOnBtn').addEventListener('click', () => {
+        updateEntry(state.selectedDate, { mealOverride: true });
+      });
+      document.getElementById('dayMealOffBtn').addEventListener('click', () => {
+        updateEntry(state.selectedDate, { mealOverride: false });
+      });
+      document.getElementById('dayMealAutoBtn').addEventListener('click', () => {
+        updateEntry(state.selectedDate, { mealOverride: null });
+      });
+
+      // Collapsible Paystub Breakdown Box (Open/Close)
+      const bdToggleBtn = document.getElementById('toggleBreakdownBtn');
+      const bdBody = document.getElementById('paystubBreakdownBody');
+      const bdChevron = document.getElementById('bdChevron');
+      const BD_OPEN_KEY = 'kr_salary_bd_box_open';
+      function applyBdOpenState(isOpen) {
+        if (!bdBody || !bdChevron) return;
+        if (isOpen) {
+          bdBody.classList.remove('hidden');
+          bdChevron.textContent = '▾';
+        } else {
+          bdBody.classList.add('hidden');
+          bdChevron.textContent = '▸';
+        }
+      }
+      try {
+        const savedOpen = localStorage.getItem(BD_OPEN_KEY);
+        if (savedOpen === '0') applyBdOpenState(false);
+      } catch (e) {}
+      if (bdToggleBtn) {
+        bdToggleBtn.addEventListener('click', () => {
+          const nextOpen = bdBody.classList.contains('hidden');
+          applyBdOpenState(nextOpen);
+          try { localStorage.setItem(BD_OPEN_KEY, nextOpen ? '1' : '0'); } catch (e) {}
+        });
+      }
 
       document.getElementById('resetRatesBtn').addEventListener('click', () => {
         state.settings = { ...DEFAULT_SETTINGS };
@@ -4303,7 +4516,8 @@
               hourlyRate: Number(candidate.settings.hourlyRate) >= 0 ? Number(candidate.settings.hourlyRate) : state.settings.hourlyRate,
               hoursPerDay: Number(candidate.settings.hoursPerDay) > 0 ? Number(candidate.settings.hoursPerDay) : state.settings.hoursPerDay,
               otMultiplier: Number(candidate.settings.otMultiplier) >= 1 ? Number(candidate.settings.otMultiplier) : state.settings.otMultiplier,
-              otherOtEnabled: candidate.settings.otherOtEnabled !== undefined ? Boolean(candidate.settings.otherOtEnabled) : state.settings.otherOtEnabled
+              otherOtEnabled: candidate.settings.otherOtEnabled !== undefined ? Boolean(candidate.settings.otherOtEnabled) : state.settings.otherOtEnabled,
+              otherOtHours: Number(candidate.settings.otherOtHours) === 0.5 ? 0.5 : (candidate.settings.otherOtHours !== undefined ? 1 : (state.settings.otherOtHours || 1))
             };
           }
           if (candidate.userName && !getSavedUserName()) saveUserName(candidate.userName);
