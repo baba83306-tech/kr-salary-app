@@ -387,7 +387,7 @@
       <div style="text-align:center;margin-top:14px;">
         <button id="gateForgotBtn" type="button" style="font-size:12px;font-weight:600;color:#4f46e5;">🔑 Password မေ့သွားပါသလား? (Reset Link ပို့ရန်)</button>
       </div>
-      <div id="gateVersionBadge" style="text-align:center;margin-top:10px;font-size:11px;font-weight:600;color:#94a3b8;">Version 25</div>
+      <div id="gateVersionBadge" style="text-align:center;margin-top:10px;font-size:11px;font-weight:600;color:#94a3b8;">Version vu1</div>
     </div>
   </div>
 
@@ -755,6 +755,23 @@
       <div class="flex items-center justify-between mb-3">
         <h3 id="cloudModalTitle" class="text-base font-bold text-slate-900">☁️ Google Drive / Backup</h3>
         <button id="closeCloudModalBtn" type="button" class="text-slate-400 hover:text-slate-600 font-bold text-lg">✕</button>
+      </div>
+
+      <!-- 0. Double-Safe Daily Auto Phone Storage Backup (IndexedDB + Persistent Storage) -->
+      <div class="p-3.5 rounded-xl bg-emerald-50 border border-emerald-200 mb-3">
+        <h4 id="phoneVaultTitle" class="text-xs sm:text-sm font-bold text-emerald-900">🛡️ Phone Storage Auto-Backup (Double Safe)</h4>
+        <p id="phoneVaultDesc" class="text-xs text-emerald-800 mt-1">
+          တစ်ရက်တစ်ကြိမ် ဖုန်း storage (IndexedDB) ထဲတွင် အလိုအလျောက် Backup သိမ်းပေးပြီး App ပြန်ဖွင့်တိုင်း Auto Restore &amp; Cloud Sync လုပ်ပေးပါသည်။
+        </p>
+        <div id="phoneVaultStatusText" class="text-[11px] font-semibold text-emerald-700 mt-2">✓ Checking phone storage backup...</div>
+        <div class="grid grid-cols-2 gap-2 mt-2.5">
+          <button id="phoneVaultSaveNowBtn" type="button" class="px-3 py-2 rounded-xl bg-emerald-600 text-white text-xs font-semibold hover:bg-emerald-700">
+            💾 Backup Now
+          </button>
+          <button id="phoneVaultRestoreBtn" type="button" class="px-3 py-2 rounded-xl bg-white border border-emerald-300 text-emerald-800 text-xs font-semibold hover:bg-emerald-100">
+            🔄 Restore &amp; Sync
+          </button>
+        </div>
       </div>
 
       <!-- 1. Simple 1-Tap Google Drive / iCloud File Backup -->
@@ -1134,7 +1151,7 @@
         updModalBody: 'ဗားရှင်းအသစ် ထွက်ရှိထားပါသည်။ အခုပဲ Update တင်မလား? (မှတ်တမ်းများ မပျောက်ပါ)',
         updYesBtn: 'Yes (တင်မည်)',
         updNoBtn: 'No (နောက်မှ)',
-        versionLabel: 'ယခု Version 25',
+        versionLabel: 'ယခု Version vu1',
         logoutBtnText: 'Logout ထွက်မည်',
 
         appTitle: 'ကိုရီးယား လစာတွက် ပြက္ခဒိန်',
@@ -1277,7 +1294,7 @@
         updModalBody: 'A new version is ready. Would you like to update now? (Your records are safe)',
         updYesBtn: 'Yes (Update)',
         updNoBtn: 'No (Later)',
-        versionLabel: 'Current Version 25',
+        versionLabel: 'Current Version vu1',
         logoutBtnText: 'Logout',
 
         appTitle: 'Korea Salary Calendar',
@@ -1420,7 +1437,7 @@
         updModalBody: '새 버전이 출시되었습니다. 지금 업데이트하시겠습니까? (기록은 안전합니다)',
         updYesBtn: '예 (업데이트)',
         updNoBtn: '아니오 (나중에)',
-        versionLabel: '현재 버전 25',
+        versionLabel: '현재 버전 vu1',
         logoutBtnText: '로그아웃',
 
         appTitle: '한국 급여 계산 캘린더',
@@ -1562,7 +1579,7 @@
         updModalBody: 'नयाँ भर्सन तयार छ। के अहिले अपडेट गर्ने? (तपाईंको रेकर्ड सुरक्षित रहन्छ)',
         updYesBtn: 'हो (अपडेट)',
         updNoBtn: 'होइन (पछि)',
-        versionLabel: 'हालको भर्सन 25',
+        versionLabel: 'हालको भर्सन vu1',
         logoutBtnText: 'लगआउट',
 
         appTitle: 'कोरिया तलब क्यालेन्डर',
@@ -1758,12 +1775,17 @@
         if (location.protocol === 'http:' || location.protocol === 'https:') {
           document.getElementById('pwaManifest').href = './manifest.json';
 
-          const CURRENT_APP_VER = 'v25';
+          const CURRENT_APP_VER = 'vu1';
           let _pendingServerVer = null;
+          let _isApplyingUpdate = false;
 
           function showUpdatePrompt(newVer, forceShow) {
             try {
-              if (!forceShow && sessionStorage.getItem('kr_dismissed_ver') === newVer) return;
+              if (!forceShow) {
+                const dismissedVer = sessionStorage.getItem('kr_dismissed_ver');
+                const dismissedAt = Number(sessionStorage.getItem('kr_dismissed_at') || 0);
+                if (dismissedVer === newVer && (Date.now() - dismissedAt) < 5 * 60 * 1000) return;
+              }
             } catch (e) {}
             _pendingServerVer = newVer;
             const tag = document.getElementById('updVersionTag');
@@ -1773,7 +1795,17 @@
           }
 
           async function applyApprovedUpdate() {
-            try { sessionStorage.removeItem('kr_dismissed_ver'); } catch (e) {}
+            if (_isApplyingUpdate) return;
+            _isApplyingUpdate = true;
+            const yesBtn = document.getElementById('updYesBtn');
+            if (yesBtn) {
+              yesBtn.disabled = true;
+              yesBtn.textContent = 'Updating...';
+            }
+            try {
+              sessionStorage.removeItem('kr_dismissed_ver');
+              sessionStorage.removeItem('kr_dismissed_at');
+            } catch (e) {}
             try {
               if ('caches' in window) {
                 const keys = await caches.keys();
@@ -1783,8 +1815,12 @@
                 const regs = await navigator.serviceWorker.getRegistrations();
                 await Promise.all(regs.map(r => r.unregister().catch(() => {})));
               }
+              // Pre-fetch fresh index.html with cache-busting so iOS/GitHub Pages CDN serves the new version
+              const ts = Date.now();
+              await fetch('./index.html?v=' + ts, { cache: 'no-store' }).catch(() => {});
+              window.location.replace(window.location.pathname + '?v=' + ts + window.location.hash);
+              return;
             } catch (e) {}
-            const sep = window.location.search ? '&' : '?';
             window.location.replace(window.location.pathname + '?v=' + Date.now() + window.location.hash);
           }
 
@@ -1792,7 +1828,12 @@
           const _updNo = document.getElementById('updNoBtn');
           if (_updYes) _updYes.addEventListener('click', applyApprovedUpdate);
           if (_updNo) _updNo.addEventListener('click', () => {
-            try { if (_pendingServerVer) sessionStorage.setItem('kr_dismissed_ver', _pendingServerVer); } catch (e) {}
+            try {
+              if (_pendingServerVer) {
+                sessionStorage.setItem('kr_dismissed_ver', _pendingServerVer);
+                sessionStorage.setItem('kr_dismissed_at', String(Date.now()));
+              }
+            } catch (e) {}
             const m = document.getElementById('updatePromptModal');
             if (m) m.classList.add('hidden');
           });
@@ -1836,7 +1877,7 @@
                 if (!nw) return;
                 nw.addEventListener('statechange', () => {
                   if (nw.state === 'installed' && navigator.serviceWorker.controller) {
-                    checkServerAppVersion();
+                    checkServerAppVersion(false);
                   }
                 });
               });
@@ -1917,6 +1958,9 @@
           localStorage.setItem(UPDATED_AT_KEY, nowIso);
           localStorage.setItem(PENDING_SYNC_KEY, '1');
           scheduleAutoCloudUpload();
+        }
+        if (typeof mirrorToPhoneVault === 'function') {
+          mirrorToPhoneVault(nowIso);
         }
       } catch (e) {
         // Ignore storage restrictions
@@ -3268,9 +3312,13 @@
       const auth = await ensureFreshFbToken();
       if (!cfg || !auth) return;
       const nowIso = new Date().toISOString();
+      const resolvedName = (state.userName || getSavedUserName() || auth.displayName || (auth.email ? auth.email.split('@')[0] : 'User')).trim();
       const payloadStr = JSON.stringify({
         version: 1,
+        appVersion: 'vu1',
         exportedAt: nowIso,
+        userName: resolvedName,
+        email: auth.email || '',
         lang: state.lang,
         settings: state.settings,
         entries: state.entries
@@ -3287,7 +3335,10 @@
           body: JSON.stringify({
             fields: {
               payload: { stringValue: payloadStr },
-              updatedAt: { stringValue: nowIso }
+              updatedAt: { stringValue: nowIso },
+              userName: { stringValue: resolvedName },
+              email: { stringValue: auth.email || '' },
+              appVersion: { stringValue: 'vu1' }
             }
           })
         });
@@ -4071,16 +4122,251 @@
       });
     }
 
+    // === Double-Safe Daily Auto Phone Storage (IndexedDB + Persistent Storage) ===
+    const PHONE_VAULT_DB = 'kr_salary_double_safe_db';
+    const PHONE_VAULT_STORE = 'backups';
+    const PHONE_VAULT_DAILY_KEY = 'kr_salary_last_daily_phone_backup';
+    let _phoneVaultDbPromise = null;
+
+    function openPhoneVaultDb() {
+      if (_phoneVaultDbPromise) return _phoneVaultDbPromise;
+      _phoneVaultDbPromise = new Promise((resolve) => {
+        try {
+          if (!('indexedDB' in window)) return resolve(null);
+          const req = indexedDB.open(PHONE_VAULT_DB, 1);
+          req.onupgradeneeded = (e) => {
+            const db = e.target.result;
+            if (!db.objectStoreNames.contains(PHONE_VAULT_STORE)) {
+              db.createObjectStore(PHONE_VAULT_STORE, { keyPath: 'id' });
+            }
+          };
+          req.onsuccess = () => resolve(req.result);
+          req.onerror = () => resolve(null);
+        } catch (e) {
+          resolve(null);
+        }
+      });
+      return _phoneVaultDbPromise;
+    }
+
+    async function phoneVaultPut(record) {
+      const db = await openPhoneVaultDb();
+      if (!db) return false;
+      return new Promise((resolve) => {
+        try {
+          const tx = db.transaction(PHONE_VAULT_STORE, 'readwrite');
+          tx.objectStore(PHONE_VAULT_STORE).put(record);
+          tx.oncomplete = () => resolve(true);
+          tx.onerror = () => resolve(false);
+        } catch (e) {
+          resolve(false);
+        }
+      });
+    }
+
+    async function phoneVaultGetAll() {
+      const db = await openPhoneVaultDb();
+      if (!db) return [];
+      return new Promise((resolve) => {
+        try {
+          const tx = db.transaction(PHONE_VAULT_STORE, 'readonly');
+          const req = tx.objectStore(PHONE_VAULT_STORE).getAll();
+          req.onsuccess = () => resolve(Array.isArray(req.result) ? req.result : []);
+          req.onerror = () => resolve([]);
+        } catch (e) {
+          resolve([]);
+        }
+      });
+    }
+
+    async function phoneVaultDelete(id) {
+      const db = await openPhoneVaultDb();
+      if (!db) return false;
+      return new Promise((resolve) => {
+        try {
+          const tx = db.transaction(PHONE_VAULT_STORE, 'readwrite');
+          tx.objectStore(PHONE_VAULT_STORE).delete(id);
+          tx.oncomplete = () => resolve(true);
+          tx.onerror = () => resolve(false);
+        } catch (e) {
+          resolve(false);
+        }
+      });
+    }
+
+    function getPhoneVaultUserId() {
+      try {
+        const auth = getFbAuth();
+        return (auth && auth.localId) ? String(auth.localId) : 'guest';
+      } catch (e) {
+        return 'guest';
+      }
+    }
+
+    function buildPhoneVaultPayload(nowIso) {
+      return {
+        userId: getPhoneVaultUserId(),
+        updatedAt: nowIso || new Date().toISOString(),
+        date: getTodayIso(),
+        userName: getSavedUserName(),
+        lang: state.lang,
+        settings: { ...state.settings },
+        entries: JSON.parse(JSON.stringify(state.entries || {}))
+      };
+    }
+
+    async function updatePhoneVaultStatusUI() {
+      const el = document.getElementById('phoneVaultStatusText');
+      if (!el) return;
+      try {
+        const all = await phoneVaultGetAll();
+        const dailies = all.filter((r) => r && typeof r.id === 'string' && r.id.startsWith('daily_')).sort((a, b) => a.id.localeCompare(b.id));
+        const latestDaily = dailies.length ? dailies[dailies.length - 1] : null;
+        const latestRec = all.find((r) => r && r.id === 'latest') || latestDaily;
+        const entryCount = latestRec && latestRec.entries ? Object.keys(latestRec.entries).length : 0;
+        const lastDate = latestDaily ? latestDaily.date : (localStorage.getItem(PHONE_VAULT_DAILY_KEY) || getTodayIso());
+        el.textContent = `✓ Auto-saved daily (${lastDate}) · ${dailies.length} day(s) kept · ${entryCount} records`;
+      } catch (e) {
+        el.textContent = '✓ Phone storage backup active';
+      }
+    }
+
+    async function mirrorToPhoneVault(nowIso) {
+      try {
+        const payload = buildPhoneVaultPayload(nowIso);
+        await phoneVaultPut({ id: 'latest', ...payload });
+        const today = getTodayIso();
+        await phoneVaultPut({ id: 'daily_' + today, ...payload });
+        try { localStorage.setItem(PHONE_VAULT_DAILY_KEY, today); } catch (e) {}
+        updatePhoneVaultStatusUI();
+      } catch (e) {}
+    }
+
+    async function runDailyPhoneBackup(force = false) {
+      try {
+        const today = getTodayIso();
+        let lastSavedDay = '';
+        try { lastSavedDay = localStorage.getItem(PHONE_VAULT_DAILY_KEY) || ''; } catch (e) {}
+        if (force || lastSavedDay !== today) {
+          const payload = buildPhoneVaultPayload();
+          await phoneVaultPut({ id: 'latest', ...payload });
+          await phoneVaultPut({ id: 'daily_' + today, ...payload });
+          try { localStorage.setItem(PHONE_VAULT_DAILY_KEY, today); } catch (e) {}
+          // Keep last 30 daily snapshots
+          const all = await phoneVaultGetAll();
+          const dailies = all.filter((r) => r && typeof r.id === 'string' && r.id.startsWith('daily_')).sort((a, b) => a.id.localeCompare(b.id));
+          if (dailies.length > 30) {
+            const toRemove = dailies.slice(0, dailies.length - 30);
+            for (const oldRec of toRemove) {
+              await phoneVaultDelete(oldRec.id);
+            }
+          }
+        }
+        await updatePhoneVaultStatusUI();
+      } catch (e) {}
+    }
+
+    async function restoreFromPhoneVault(manual = false) {
+      try {
+        const all = await phoneVaultGetAll();
+        if (!all.length) {
+          if (manual) showToast('Phone storage backup မတွေ့သေးပါ');
+          return false;
+        }
+        const dailies = all.filter((r) => r && typeof r.id === 'string' && r.id.startsWith('daily_')).sort((a, b) => a.id.localeCompare(b.id));
+        const candidate = all.find((r) => r && r.id === 'latest') || dailies[dailies.length - 1];
+        if (!candidate || !candidate.entries || typeof candidate.entries !== 'object') {
+          if (manual) showToast('Phone storage backup အချက်အလက် မရှိသေးပါ');
+          return false;
+        }
+        const curUid = getPhoneVaultUserId();
+        if (!manual && candidate.userId && candidate.userId !== 'guest' && curUid !== 'guest' && candidate.userId !== curUid) {
+          return false;
+        }
+
+        const vaultEntries = candidate.entries;
+        const vaultCount = Object.keys(vaultEntries).length;
+        const localCount = Object.keys(state.entries || {}).length;
+        const localUpdated = localStorage.getItem(UPDATED_AT_KEY) || '';
+        const vaultUpdated = candidate.updatedAt || '';
+
+        let restored = false;
+        if (manual || localCount === 0 || (vaultCount > 0 && vaultUpdated > localUpdated)) {
+          // Safe merge: never drop existing local entries; bring back any missing/newer entries from phone vault
+          const merged = { ...vaultEntries, ...state.entries };
+          if (manual || (vaultUpdated > localUpdated && localCount === 0)) {
+            Object.assign(merged, vaultEntries);
+          }
+          state.entries = merged;
+          if (candidate.settings && typeof candidate.settings === 'object' && (manual || localCount === 0)) {
+            state.settings = {
+              hourlyRate: Number(candidate.settings.hourlyRate) >= 0 ? Number(candidate.settings.hourlyRate) : state.settings.hourlyRate,
+              hoursPerDay: Number(candidate.settings.hoursPerDay) > 0 ? Number(candidate.settings.hoursPerDay) : state.settings.hoursPerDay,
+              otMultiplier: Number(candidate.settings.otMultiplier) >= 1 ? Number(candidate.settings.otMultiplier) : state.settings.otMultiplier,
+              otherOtEnabled: candidate.settings.otherOtEnabled !== undefined ? Boolean(candidate.settings.otherOtEnabled) : state.settings.otherOtEnabled
+            };
+          }
+          if (candidate.userName && !getSavedUserName()) saveUserName(candidate.userName);
+          restored = Object.keys(state.entries).length > localCount || manual;
+          if (restored) {
+            saveState(false);
+            renderSettingsInputs();
+            renderAll();
+            fbSmartSync();
+          }
+        }
+        if (manual) {
+          showToast('✓ Phone Storage မှ ပြန်ယူပြီး Cloud Sync လုပ်ပြီးပါပြီ');
+        }
+        return restored;
+      } catch (e) {
+        return false;
+      }
+    }
+
+    async function initPhoneDoubleSafeStorage() {
+      try {
+        if (navigator.storage && navigator.storage.persist) {
+          navigator.storage.persist().catch(() => {});
+        }
+      } catch (e) {}
+      await restoreFromPhoneVault(false);
+      await runDailyPhoneBackup(false);
+
+      const saveBtn = document.getElementById('phoneVaultSaveNowBtn');
+      const restoreBtn = document.getElementById('phoneVaultRestoreBtn');
+      if (saveBtn) {
+        saveBtn.addEventListener('click', async () => {
+          await runDailyPhoneBackup(true);
+          showToast('✓ ယနေ့အတွက် Phone Storage Backup သိမ်းပြီးပါပြီ');
+        });
+      }
+      if (restoreBtn) {
+        restoreBtn.addEventListener('click', () => restoreFromPhoneVault(true));
+      }
+
+      document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'visible') {
+          runDailyPhoneBackup(false);
+          fbSmartSync();
+        }
+      });
+      window.addEventListener('pageshow', () => {
+        runDailyPhoneBackup(false);
+        fbSmartSync();
+      });
+    }
+
     setupAppleTouchIcon();
     setupPwaManifest();
     updateOnlineStatus();
-    window.addEventListener('online', () => { updateOnlineStatus(); autoSyncGoogleDrive('both');
-    fbSmartSync(); });
+    window.addEventListener('online', () => { updateOnlineStatus(); runDailyPhoneBackup(false); autoSyncGoogleDrive('both'); fbSmartSync(); });
     window.addEventListener('offline', updateOnlineStatus);
     loadState();
     renderSettingsInputs();
     bindEvents();
     renderAll();
+    initPhoneDoubleSafeStorage();
     autoSyncGoogleDrive('both');
     fbSmartSync();
   </script>

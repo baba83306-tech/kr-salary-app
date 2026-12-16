@@ -1,4 +1,4 @@
-const CACHE_NAME = 'kr-salary-cal-v25';
+const CACHE_NAME = 'kr-salary-cal-vu1';
 const ASSETS = [
   './',
   './index.html',
@@ -47,9 +47,26 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // Cache-First for HTML/app shell so current version stays active until user approves Yes/No update prompt
   const isHtml = event.request.mode === 'navigate' || reqUrl.pathname.endsWith('/') || reqUrl.pathname.endsWith('.html');
   if (isHtml) {
+    // If user clicked Yes (Update) with ?v=..., ALWAYS fetch fresh from network and update cache
+    if (reqUrl.searchParams.has('v')) {
+      event.respondWith(
+        fetch(event.request, { cache: 'no-store' }).then((resp) => {
+          if (resp && resp.status === 200) {
+            const clone = resp.clone();
+            caches.open(CACHE_NAME).then((cache) => {
+              cache.put('./index.html', clone.clone());
+              cache.put('./', clone);
+            });
+          }
+          return resp;
+        }).catch(() => caches.match('./index.html'))
+      );
+      return;
+    }
+
+    // Cache-First for normal opens so current version stays active until user approves Yes/No update prompt
     event.respondWith(
       caches.match(event.request, { ignoreSearch: true }).then((cached) => {
         if (cached) return cached;
