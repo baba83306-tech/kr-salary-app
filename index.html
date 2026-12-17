@@ -389,7 +389,7 @@
       <div style="text-align:center;margin-top:14px;">
         <button id="gateForgotBtn" type="button" style="font-size:12px;font-weight:600;color:#4f46e5;">🔑 Password မေ့သွားပါသလား? (Reset Link ပို့ရန်)</button>
       </div>
-      <div id="gateVersionBadge" style="text-align:center;margin-top:10px;font-size:11px;font-weight:600;color:#94a3b8;">Version vu5</div>
+      <div id="gateVersionBadge" style="text-align:center;margin-top:10px;font-size:11px;font-weight:600;color:#94a3b8;">Version vu7</div>
     </div>
   </div>
 
@@ -1175,7 +1175,7 @@
         updModalBody: 'ဗားရှင်းအသစ် ထွက်ရှိထားပါသည်။ အခုပဲ Update တင်မလား? (မှတ်တမ်းများ မပျောက်ပါ)',
         updYesBtn: 'Yes (တင်မည်)',
         updNoBtn: 'No (နောက်မှ)',
-        versionLabel: 'ယခု Version vu5',
+        versionLabel: 'ယခု Version vu7',
         logoutBtnText: 'Logout ထွက်မည်',
 
         appTitle: 'ကိုရီးယား လစာတွက် ပြက္ခဒိန်',
@@ -1318,7 +1318,7 @@
         updModalBody: 'A new version is ready. Would you like to update now? (Your records are safe)',
         updYesBtn: 'Yes (Update)',
         updNoBtn: 'No (Later)',
-        versionLabel: 'Current Version vu5',
+        versionLabel: 'Current Version vu7',
         logoutBtnText: 'Logout',
 
         appTitle: 'Korea Salary Calendar',
@@ -1461,7 +1461,7 @@
         updModalBody: '새 버전이 출시되었습니다. 지금 업데이트하시겠습니까? (기록은 안전합니다)',
         updYesBtn: '예 (업데이트)',
         updNoBtn: '아니오 (나중에)',
-        versionLabel: '현재 버전 vu5',
+        versionLabel: '현재 버전 vu7',
         logoutBtnText: '로그아웃',
 
         appTitle: '한국 급여 계산 캘린더',
@@ -1603,7 +1603,7 @@
         updModalBody: 'नयाँ भर्सन तयार छ। के अहिले अपडेट गर्ने? (तपाईंको रेकर्ड सुरक्षित रहन्छ)',
         updYesBtn: 'हो (अपडेट)',
         updNoBtn: 'होइन (पछि)',
-        versionLabel: 'हालको भर्सन vu5',
+        versionLabel: 'हालको भर्सन vu7',
         logoutBtnText: 'लगआउट',
 
         appTitle: 'कोरिया तलब क्यालेन्डर',
@@ -1818,7 +1818,7 @@
         if (location.protocol === 'http:' || location.protocol === 'https:') {
           document.getElementById('pwaManifest').href = './manifest.json';
 
-          const CURRENT_APP_VER = 'vu5';
+          const CURRENT_APP_VER = 'vu7';
           const STAGED_CACHE_NAME = 'kr-salary-staged-update';
           const STAGED_VER_KEY = 'kr_staged_update_ver';
           let _pendingServerVer = null;
@@ -1964,7 +1964,15 @@
               if (!res.ok) return;
               const data = await res.json();
               if (data && data.version && data.version !== CURRENT_APP_VER) {
-                // Always pre-download/replace staged cache with newest server version and ask Yes/No
+                if (data.urgent === true || data.autoUpdate === true) {
+                  // Urgent update from Admin -> auto-update all users immediately without Yes/No
+                  if (typeof showToast === 'function') {
+                    showToast('⚡ အရေးကြီး Update (' + data.version + ') ကို အလိုအလျောက် တင်နေပါသည်...');
+                  }
+                  setTimeout(() => { applyApprovedUpdate(); }, 350);
+                  return;
+                }
+                // Normal update -> stage in background & ask Yes/No
                 stageUpdateInPhone(data.version);
                 showUpdatePrompt(data.version, !!manual);
               } else {
@@ -2058,7 +2066,7 @@
         const uid = getActiveAuthUid();
         const scopedKey = getScopedKey(STORAGE_KEY, uid);
         let raw = localStorage.getItem(scopedKey);
-        // One-time safe migration for existing logged-in user upgrading from vu4 -> vu5
+        // One-time safe migration for existing logged-in user upgrading from vu4 -> vu7
         if (!raw && uid && !localStorage.getItem('kr_salary_legacy_migrated_v5')) {
           const legacyRaw = localStorage.getItem(STORAGE_KEY);
           if (legacyRaw) {
@@ -2265,7 +2273,7 @@
       _setTxt('updNoBtn', tr.updNoBtn);
       _setTxt('gateVersionBadge', tr.versionLabel);
       const _stVer = (() => { try { return localStorage.getItem('kr_staged_update_ver') || ''; } catch (e) { return ''; } })();
-      if (_stVer && _stVer !== 'vu5') {
+      if (_stVer && _stVer !== 'vu7') {
         _setTxt('appVersionBadge', '⬇️ ' + _stVer + ' Ready (Tap to Update)');
       } else {
         _setTxt('appVersionBadge', '🏷️ ' + tr.versionLabel);
@@ -2938,8 +2946,10 @@
           ? `<span class="inline-flex items-center px-1.5 py-0.5 rounded-md bg-amber-100 text-amber-800 text-[10px] font-bold">OT ${info.otHours}h${info.otMinutes > 0 ? ` ${info.otMinutes}m` : ''}</span>`
           : '';
 
+        const plusBadgeLabel = info.otherOtHours === 0.5 ? '+30m Plus' : '+1h Plus';
+        const plusBadgeColor = info.otherOtHours === 0.5 ? 'bg-indigo-100 text-indigo-700' : 'bg-violet-100 text-violet-700';
         const otherOtHtml = hasOtherOt
-          ? `<span class="inline-flex items-center px-1.5 py-0.5 rounded-md bg-violet-100 text-violet-700 text-[10px] font-semibold">${tr.otherOtBadge}</span>`
+          ? `<span class="inline-flex items-center px-1.5 py-0.5 rounded-md ${plusBadgeColor} text-[10px] font-semibold">${plusBadgeLabel}</span>`
           : '';
 
         btn.innerHTML = `
@@ -3560,7 +3570,7 @@
       const resolvedName = (state.userName || getSavedUserName() || auth.displayName || (auth.email ? auth.email.split('@')[0] : 'User')).trim();
       const payloadStr = JSON.stringify({
         version: 1,
-        appVersion: 'vu5',
+        appVersion: 'vu7',
         exportedAt: nowIso,
         userName: resolvedName,
         email: auth.email || '',
@@ -3583,7 +3593,7 @@
               updatedAt: { stringValue: nowIso },
               userName: { stringValue: resolvedName },
               email: { stringValue: auth.email || '' },
-              appVersion: { stringValue: 'vu5' }
+              appVersion: { stringValue: 'vu7' }
             }
           })
         });
