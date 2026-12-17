@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta http-equiv="Content-Security-Policy" content="default-src 'self' https://cdn.tailwindcss.com https://fonts.googleapis.com https://fonts.gstatic.com; script-src 'self' 'unsafe-inline' https://cdn.tailwindcss.com https://accounts.google.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob:; frame-src 'self' https://accounts.google.com; connect-src 'self' https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://firestore.googleapis.com https://www.googleapis.com https://accounts.google.com https://baba83306-tech.github.io; base-uri 'self'; form-action 'self';" />
-  <meta name="referrer" content="no-referrer" />
+  <meta name="referrer" content="strict-origin-when-cross-origin" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#4f46e5" />
   <meta name="mobile-web-app-capable" content="yes" />
@@ -389,7 +389,7 @@
       <div style="text-align:center;margin-top:14px;">
         <button id="gateForgotBtn" type="button" style="font-size:12px;font-weight:600;color:#4f46e5;">🔑 Password မေ့သွားပါသလား? (Reset Link ပို့ရန်)</button>
       </div>
-      <div id="gateVersionBadge" style="text-align:center;margin-top:10px;font-size:11px;font-weight:600;color:#94a3b8;">Version vu4</div>
+      <div id="gateVersionBadge" style="text-align:center;margin-top:10px;font-size:11px;font-weight:600;color:#94a3b8;">Version vu5</div>
     </div>
   </div>
 
@@ -1175,7 +1175,7 @@
         updModalBody: 'ဗားရှင်းအသစ် ထွက်ရှိထားပါသည်။ အခုပဲ Update တင်မလား? (မှတ်တမ်းများ မပျောက်ပါ)',
         updYesBtn: 'Yes (တင်မည်)',
         updNoBtn: 'No (နောက်မှ)',
-        versionLabel: 'ယခု Version vu4',
+        versionLabel: 'ယခု Version vu5',
         logoutBtnText: 'Logout ထွက်မည်',
 
         appTitle: 'ကိုရီးယား လစာတွက် ပြက္ခဒိန်',
@@ -1318,7 +1318,7 @@
         updModalBody: 'A new version is ready. Would you like to update now? (Your records are safe)',
         updYesBtn: 'Yes (Update)',
         updNoBtn: 'No (Later)',
-        versionLabel: 'Current Version vu4',
+        versionLabel: 'Current Version vu5',
         logoutBtnText: 'Logout',
 
         appTitle: 'Korea Salary Calendar',
@@ -1461,7 +1461,7 @@
         updModalBody: '새 버전이 출시되었습니다. 지금 업데이트하시겠습니까? (기록은 안전합니다)',
         updYesBtn: '예 (업데이트)',
         updNoBtn: '아니오 (나중에)',
-        versionLabel: '현재 버전 vu4',
+        versionLabel: '현재 버전 vu5',
         logoutBtnText: '로그아웃',
 
         appTitle: '한국 급여 계산 캘린더',
@@ -1603,7 +1603,7 @@
         updModalBody: 'नयाँ भर्सन तयार छ। के अहिले अपडेट गर्ने? (तपाईंको रेकर्ड सुरक्षित रहन्छ)',
         updYesBtn: 'हो (अपडेट)',
         updNoBtn: 'होइन (पछि)',
-        versionLabel: 'हालको भर्सन vu4',
+        versionLabel: 'हालको भर्सन vu5',
         logoutBtnText: 'लगआउट',
 
         appTitle: 'कोरिया तलब क्यालेन्डर',
@@ -1736,6 +1736,24 @@
     };
 
     const STORAGE_KEY = 'kr_salary_cal_v1';
+    function getActiveAuthUid() {
+      try {
+        const raw = localStorage.getItem('kr_salary_fb_auth');
+        if (!raw) return '';
+        const parsed = JSON.parse(raw);
+        return (parsed && parsed.localId) ? String(parsed.localId) : '';
+      } catch (e) { return ''; }
+    }
+    function getScopedKey(baseKey, uidOverride) {
+      const uid = (uidOverride !== undefined ? uidOverride : getActiveAuthUid()) || 'guest';
+      return `${baseKey}__${uid}`;
+    }
+    function resetInMemoryAccountState() {
+      try { if (typeof autoUploadTimer !== 'undefined') clearTimeout(autoUploadTimer); } catch (e) {}
+      state.entries = {};
+      state.settings = { ...DEFAULT_SETTINGS };
+      state.userName = '';
+    }
 
     function pad2(n) {
       return String(n).padStart(2, '0');
@@ -1800,7 +1818,7 @@
         if (location.protocol === 'http:' || location.protocol === 'https:') {
           document.getElementById('pwaManifest').href = './manifest.json';
 
-          const CURRENT_APP_VER = 'vu4';
+          const CURRENT_APP_VER = 'vu5';
           const STAGED_CACHE_NAME = 'kr-salary-staged-update';
           const STAGED_VER_KEY = 'kr_staged_update_ver';
           let _pendingServerVer = null;
@@ -2033,8 +2051,23 @@
     }
 
     function loadState() {
+      // Always start clean so previous account's data can NEVER bleed into another account
+      state.entries = {};
+      state.settings = { ...DEFAULT_SETTINGS };
       try {
-        const raw = localStorage.getItem(STORAGE_KEY);
+        const uid = getActiveAuthUid();
+        const scopedKey = getScopedKey(STORAGE_KEY, uid);
+        let raw = localStorage.getItem(scopedKey);
+        // One-time safe migration for existing logged-in user upgrading from vu4 -> vu5
+        if (!raw && uid && !localStorage.getItem('kr_salary_legacy_migrated_v5')) {
+          const legacyRaw = localStorage.getItem(STORAGE_KEY);
+          if (legacyRaw) {
+            localStorage.setItem(scopedKey, legacyRaw);
+            localStorage.removeItem(STORAGE_KEY);
+            localStorage.setItem('kr_salary_legacy_migrated_v5', uid);
+            raw = legacyRaw;
+          }
+        }
         if (raw) {
           const parsed = JSON.parse(raw);
           if (parsed.lang && I18N[parsed.lang]) {
@@ -2063,15 +2096,16 @@
 
     function saveState(skipCloudSchedule = false) {
       try {
+        const uid = getActiveAuthUid();
         const nowIso = new Date().toISOString();
-        localStorage.setItem(STORAGE_KEY, JSON.stringify({
+        localStorage.setItem(getScopedKey(STORAGE_KEY, uid), JSON.stringify({
           lang: state.lang,
           settings: state.settings,
           entries: state.entries
         }));
         if (!skipCloudSchedule) {
-          localStorage.setItem(UPDATED_AT_KEY, nowIso);
-          localStorage.setItem(PENDING_SYNC_KEY, '1');
+          localStorage.setItem(getScopedKey(UPDATED_AT_KEY, uid), nowIso);
+          localStorage.setItem(getScopedKey(PENDING_SYNC_KEY, uid), '1');
           scheduleAutoCloudUpload();
         }
         if (typeof mirrorToPhoneVault === 'function') {
@@ -2231,7 +2265,7 @@
       _setTxt('updNoBtn', tr.updNoBtn);
       _setTxt('gateVersionBadge', tr.versionLabel);
       const _stVer = (() => { try { return localStorage.getItem('kr_staged_update_ver') || ''; } catch (e) { return ''; } })();
-      if (_stVer && _stVer !== 'vu4') {
+      if (_stVer && _stVer !== 'vu5') {
         _setTxt('appVersionBadge', '⬇️ ' + _stVer + ' Ready (Tap to Update)');
       } else {
         _setTxt('appVersionBadge', '🏷️ ' + tr.versionLabel);
@@ -2757,22 +2791,29 @@
         });
         const data = await res.json();
         if (!res.ok) throw new Error(data.error?.message || 'Authentication failed');
-        if (name) saveUserName(name);
+        resetInMemoryAccountState();
+        const existingUidName = (() => {
+          try { return localStorage.getItem(getScopedKey(USER_NAME_KEY, data.localId)) || ''; } catch (e) { return ''; }
+        })();
+        const resolvedName = (name || existingUidName || (data.email ? data.email.split('@')[0] : 'User')).trim();
         const authObj = {
           email: data.email,
-          displayName: name || getSavedUserName(),
+          displayName: resolvedName,
           localId: data.localId,
           idToken: data.idToken,
           refreshToken: data.refreshToken,
           expiresAt: Date.now() + (Number(data.expiresIn) || 3600) * 1000
         };
         const saveChk = document.getElementById('gateSaveLoginChk');
-        const resolvedName = name || getSavedUserName() || (data.email ? data.email.split('@')[0] : 'User');
         if (saveChk && saveChk.checked) {
           saveLoginProfile(resolvedName, email);
         }
         setFbAuth(authObj);
-        await fbSmartSync(mode === 'login');
+        if (resolvedName) saveUserName(resolvedName);
+        loadState();
+        renderSettingsInputs();
+        renderAll();
+        await fbSmartSync(true);
       } catch (err) {
         statusEl.textContent = String(err.message || err);
         statusEl.className = 'text-xs text-rose-600 min-h-[18px]';
@@ -3386,12 +3427,12 @@
 
     const USER_NAME_KEY = 'kr_salary_user_name';
     function getSavedUserName() {
-      try { return localStorage.getItem(USER_NAME_KEY) || ''; } catch (e) { return ''; }
+      try { return localStorage.getItem(getScopedKey(USER_NAME_KEY)) || ''; } catch (e) { return ''; }
     }
     function saveUserName(name) {
       const clean = (name || '').trim();
       try {
-        if (clean) localStorage.setItem(USER_NAME_KEY, clean);
+        if (clean) localStorage.setItem(getScopedKey(USER_NAME_KEY), clean);
       } catch (e) {}
       if (typeof state === 'object' && state) state.userName = clean;
       const badge = document.getElementById('headerUserBadge');
@@ -3488,6 +3529,7 @@
         });
         const data = await res.json();
         if (!res.ok) throw new Error(data.error?.message || 'Authentication failed');
+        resetInMemoryAccountState();
         const authObj = {
           email: data.email,
           localId: data.localId,
@@ -3496,8 +3538,11 @@
           expiresAt: Date.now() + (Number(data.expiresIn) || 3600) * 1000
         };
         setFbAuth(authObj);
+        loadState();
+        renderSettingsInputs();
+        renderAll();
         statusEl.textContent = '✓ Firebase Cloud ချိတ်ဆက်ပြီးပါပြီ';
-        await fbSmartSync(mode === 'login');
+        await fbSmartSync(true);
       } catch (err) {
         statusEl.textContent = String(err.message || err);
       }
@@ -3515,7 +3560,7 @@
       const resolvedName = (state.userName || getSavedUserName() || auth.displayName || (auth.email ? auth.email.split('@')[0] : 'User')).trim();
       const payloadStr = JSON.stringify({
         version: 1,
-        appVersion: 'vu4',
+        appVersion: 'vu5',
         exportedAt: nowIso,
         userName: resolvedName,
         email: auth.email || '',
@@ -3538,14 +3583,14 @@
               updatedAt: { stringValue: nowIso },
               userName: { stringValue: resolvedName },
               email: { stringValue: auth.email || '' },
-              appVersion: { stringValue: 'vu4' }
+              appVersion: { stringValue: 'vu5' }
             }
           })
         });
         if (!res.ok) throw new Error('Firestore upload failed');
         try {
-          localStorage.setItem(UPDATED_AT_KEY, nowIso);
-          localStorage.setItem(PENDING_SYNC_KEY, '0');
+          localStorage.setItem(getScopedKey(UPDATED_AT_KEY), nowIso);
+          localStorage.setItem(getScopedKey(PENDING_SYNC_KEY), '0');
         } catch (e) {}
         setCloudBtnLabel('Synced ✓');
         document.getElementById('fbStatusText').textContent = '✓ Cloud Synced';
@@ -3575,8 +3620,8 @@
         if (!silent) {
           applyRestoredData(parsed);
           try {
-            localStorage.setItem(UPDATED_AT_KEY, updatedAt);
-            localStorage.setItem(PENDING_SYNC_KEY, '0');
+            localStorage.setItem(getScopedKey(UPDATED_AT_KEY), updatedAt);
+            localStorage.setItem(getScopedKey(PENDING_SYNC_KEY), '0');
           } catch (e) {}
           setCloudBtnLabel('Synced ✓');
           document.getElementById('fbStatusText').textContent = '✓ Cloud မှ မှတ်တမ်းများ ပြန်ယူပြီးပါပြီ';
@@ -3594,8 +3639,8 @@
       const cfg = getFbConfig();
       const auth = getFbAuth();
       if (!cfg || !auth) return;
-      const hasPending = localStorage.getItem(PENDING_SYNC_KEY) === '1';
-      const localUpdated = localStorage.getItem(UPDATED_AT_KEY) || '';
+      const hasPending = localStorage.getItem(getScopedKey(PENDING_SYNC_KEY)) === '1';
+      const localUpdated = localStorage.getItem(getScopedKey(UPDATED_AT_KEY)) || '';
       const localCount = Object.keys(state.entries || {}).length;
       const cloudRes = await fbDownloadFromFirestore(true);
       if (!cloudRes) return;
@@ -3635,8 +3680,8 @@
         }
         saveState(true);
         try {
-          localStorage.setItem(UPDATED_AT_KEY, cloudRes.updatedAt || new Date().toISOString());
-          localStorage.setItem(PENDING_SYNC_KEY, '0');
+          localStorage.setItem(getScopedKey(UPDATED_AT_KEY), cloudRes.updatedAt || new Date().toISOString());
+          localStorage.setItem(getScopedKey(PENDING_SYNC_KEY), '0');
         } catch (e) {}
         renderSettingsInputs();
         renderAll();
@@ -3738,8 +3783,8 @@
         }
         const listData = await listRes.json();
         const fileId = listData.files && listData.files[0] ? listData.files[0].id : null;
-        const hasPending = localStorage.getItem(PENDING_SYNC_KEY) === '1';
-        const localUpdated = localStorage.getItem(UPDATED_AT_KEY) || '';
+        const hasPending = localStorage.getItem(getScopedKey(PENDING_SYNC_KEY)) === '1';
+        const localUpdated = localStorage.getItem(getScopedKey(UPDATED_AT_KEY)) || '';
 
         if (!fileId) {
           await saveToGoogleDrive(true);
@@ -3763,8 +3808,8 @@
           state.entries = cloudData.entries;
           saveState(true);
           try {
-            localStorage.setItem(UPDATED_AT_KEY, cloudUpdated);
-            localStorage.setItem(PENDING_SYNC_KEY, '0');
+            localStorage.setItem(getScopedKey(UPDATED_AT_KEY), cloudUpdated);
+            localStorage.setItem(getScopedKey(PENDING_SYNC_KEY), '0');
           } catch (e) {}
           renderSettingsInputs();
           renderAll();
@@ -3852,8 +3897,8 @@
         });
         if (!uploadRes.ok) throw new Error('Upload failed');
         try {
-          localStorage.setItem(UPDATED_AT_KEY, nowIso);
-          localStorage.setItem(PENDING_SYNC_KEY, '0');
+          localStorage.setItem(getScopedKey(UPDATED_AT_KEY), nowIso);
+          localStorage.setItem(getScopedKey(PENDING_SYNC_KEY), '0');
         } catch (e) {}
         setCloudBtnLabel('Synced ✓');
         document.getElementById('googleStatusText').textContent = '✓ ' + tr.toastCloudSaved;
@@ -4223,12 +4268,11 @@
       });
       document.getElementById('headerLogoutBtn').addEventListener('click', () => {
         document.getElementById('userAccountModal').classList.add('hidden');
-        try {
-          localStorage.removeItem(UPDATED_AT_KEY);
-          localStorage.removeItem(PENDING_SYNC_KEY);
-        } catch (e) {}
+        resetInMemoryAccountState();
         setFbAuth(null);
         setCloudBtnLabel('');
+        renderSettingsInputs();
+        renderAll();
       });
       document.getElementById('paystubBtn').addEventListener('click', openPaystubModal);
       document.getElementById('paystubCloseBtn').addEventListener('click', () => {
@@ -4338,12 +4382,11 @@
       document.getElementById('fbLoginBtn').addEventListener('click', () => fbAuthAction('login'));
       document.getElementById('fbSignupBtn').addEventListener('click', () => fbAuthAction('signup'));
       document.getElementById('fbLogoutBtn').addEventListener('click', () => {
-        try {
-          localStorage.removeItem(UPDATED_AT_KEY);
-          localStorage.removeItem(PENDING_SYNC_KEY);
-        } catch (e) {}
+        resetInMemoryAccountState();
         setFbAuth(null);
         setCloudBtnLabel('');
+        renderSettingsInputs();
+        renderAll();
         document.getElementById('fbStatusText').textContent = 'Logout ထွက်ပြီးပါပြီ';
       });
       document.getElementById('fbSyncNowBtn').addEventListener('click', () => fbUploadToFirestore(false));
@@ -4534,7 +4577,7 @@
         const vaultEntries = candidate.entries;
         const vaultCount = Object.keys(vaultEntries).length;
         const localCount = Object.keys(state.entries || {}).length;
-        const localUpdated = localStorage.getItem(UPDATED_AT_KEY) || '';
+        const localUpdated = localStorage.getItem(getScopedKey(UPDATED_AT_KEY)) || '';
         const vaultUpdated = candidate.updatedAt || '';
 
         let restored = false;
