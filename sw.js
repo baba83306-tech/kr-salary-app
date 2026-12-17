@@ -1,4 +1,4 @@
-const CACHE_NAME = 'kr-salary-cal-vu7';
+const CACHE_NAME = 'kr-salary-cal-vu8';
 const STAGED_CACHE_NAME = 'kr-salary-staged-update';
 const ASSETS = [
   './',

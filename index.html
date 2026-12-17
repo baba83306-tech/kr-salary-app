@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self' https://cdn.tailwindcss.com https://fonts.googleapis.com https://fonts.gstatic.com; script-src 'self' 'unsafe-inline' https://cdn.tailwindcss.com https://accounts.google.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob:; frame-src 'self' https://accounts.google.com; connect-src 'self' https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://firestore.googleapis.com https://www.googleapis.com https://accounts.google.com https://baba83306-tech.github.io; base-uri 'self'; form-action 'self';" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self' https://cdn.tailwindcss.com https://fonts.googleapis.com https://fonts.gstatic.com; script-src 'self' 'unsafe-inline' https://cdn.tailwindcss.com https://accounts.google.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob:; frame-src 'self' https://accounts.google.com; connect-src 'self' https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://firestore.googleapis.com https://www.googleapis.com https://accounts.google.com https://baba83306-tech.github.io; object-src 'none'; base-uri 'self'; form-action 'self';" />
   <meta name="referrer" content="strict-origin-when-cross-origin" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#4f46e5" />
@@ -389,7 +389,7 @@
       <div style="text-align:center;margin-top:14px;">
         <button id="gateForgotBtn" type="button" style="font-size:12px;font-weight:600;color:#4f46e5;">🔑 Password မေ့သွားပါသလား? (Reset Link ပို့ရန်)</button>
       </div>
-      <div id="gateVersionBadge" style="text-align:center;margin-top:10px;font-size:11px;font-weight:600;color:#94a3b8;">Version vu7</div>
+      <div id="gateVersionBadge" style="text-align:center;margin-top:10px;font-size:11px;font-weight:600;color:#94a3b8;">Version vu8</div>
     </div>
   </div>
 
@@ -1175,7 +1175,7 @@
         updModalBody: 'ဗားရှင်းအသစ် ထွက်ရှိထားပါသည်။ အခုပဲ Update တင်မလား? (မှတ်တမ်းများ မပျောက်ပါ)',
         updYesBtn: 'Yes (တင်မည်)',
         updNoBtn: 'No (နောက်မှ)',
-        versionLabel: 'ယခု Version vu7',
+        versionLabel: 'ယခု Version vu8',
         logoutBtnText: 'Logout ထွက်မည်',
 
         appTitle: 'ကိုရီးယား လစာတွက် ပြက္ခဒိန်',
@@ -1318,7 +1318,7 @@
         updModalBody: 'A new version is ready. Would you like to update now? (Your records are safe)',
         updYesBtn: 'Yes (Update)',
         updNoBtn: 'No (Later)',
-        versionLabel: 'Current Version vu7',
+        versionLabel: 'Current Version vu8',
         logoutBtnText: 'Logout',
 
         appTitle: 'Korea Salary Calendar',
@@ -1461,7 +1461,7 @@
         updModalBody: '새 버전이 출시되었습니다. 지금 업데이트하시겠습니까? (기록은 안전합니다)',
         updYesBtn: '예 (업데이트)',
         updNoBtn: '아니오 (나중에)',
-        versionLabel: '현재 버전 vu7',
+        versionLabel: '현재 버전 vu8',
         logoutBtnText: '로그아웃',
 
         appTitle: '한국 급여 계산 캘린더',
@@ -1603,7 +1603,7 @@
         updModalBody: 'नयाँ भर्सन तयार छ। के अहिले अपडेट गर्ने? (तपाईंको रेकर्ड सुरक्षित रहन्छ)',
         updYesBtn: 'हो (अपडेट)',
         updNoBtn: 'होइन (पछि)',
-        versionLabel: 'हालको भर्सन vu7',
+        versionLabel: 'हालको भर्सन vu8',
         logoutBtnText: 'लगआउट',
 
         appTitle: 'कोरिया तलब क्यालेन्डर',
@@ -1736,6 +1736,14 @@
     };
 
     const STORAGE_KEY = 'kr_salary_cal_v1';
+    function escapeHtml(s) {
+      return String(s == null ? '' : s)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
     function getActiveAuthUid() {
       try {
         const raw = localStorage.getItem('kr_salary_fb_auth');
@@ -1818,7 +1826,7 @@
         if (location.protocol === 'http:' || location.protocol === 'https:') {
           document.getElementById('pwaManifest').href = './manifest.json';
 
-          const CURRENT_APP_VER = 'vu7';
+          const CURRENT_APP_VER = 'vu8';
           const STAGED_CACHE_NAME = 'kr-salary-staged-update';
           const STAGED_VER_KEY = 'kr_staged_update_ver';
           let _pendingServerVer = null;
@@ -2066,7 +2074,7 @@
         const uid = getActiveAuthUid();
         const scopedKey = getScopedKey(STORAGE_KEY, uid);
         let raw = localStorage.getItem(scopedKey);
-        // One-time safe migration for existing logged-in user upgrading from vu4 -> vu7
+        // One-time safe migration for existing logged-in user upgrading from vu4 -> vu8
         if (!raw && uid && !localStorage.getItem('kr_salary_legacy_migrated_v5')) {
           const legacyRaw = localStorage.getItem(STORAGE_KEY);
           if (legacyRaw) {
@@ -2201,7 +2209,11 @@
 
     function updateEntry(isoDate, patch) {
       const prev = state.entries[isoDate] || { paidOverride: null, plusOtOverride: null, otHours: 0, otMinutes: 0, note: '' };
-      state.entries[isoDate] = { ...prev, ...patch };
+      const cleanPatch = { ...patch };
+      if (typeof cleanPatch.note === 'string' && cleanPatch.note.length > 500) {
+        cleanPatch.note = cleanPatch.note.slice(0, 500);
+      }
+      state.entries[isoDate] = { ...prev, ...cleanPatch };
       saveState();
       renderAll();
       const badge = document.getElementById('autoSavedBadge');
@@ -2273,7 +2285,7 @@
       _setTxt('updNoBtn', tr.updNoBtn);
       _setTxt('gateVersionBadge', tr.versionLabel);
       const _stVer = (() => { try { return localStorage.getItem('kr_staged_update_ver') || ''; } catch (e) { return ''; } })();
-      if (_stVer && _stVer !== 'vu7') {
+      if (_stVer && _stVer !== 'vu8') {
         _setTxt('appVersionBadge', '⬇️ ' + _stVer + ' Ready (Tap to Update)');
       } else {
         _setTxt('appVersionBadge', '🏷️ ' + tr.versionLabel);
@@ -2549,7 +2561,7 @@
         const w = window.open('', '_blank', 'width=900,height=650');
         if (w && w.document) {
           w.document.open();
-          w.document.write(`<!DOCTYPE html><html><head><meta charset="utf-8"><title>${document.getElementById('paystubMonthTitle').textContent}</title><style>body{font-family:sans-serif;padding:24px;color:#0f172a;}h2{text-align:center;margin-bottom:16px;}table{width:100%;border-collapse:collapse;font-size:12px;text-align:center;margin-bottom:16px;}th,td{border:1px solid #334155;padding:8px;}th{background:#f8fafc;}</style></head><body>${area.innerHTML}</body></html>`);
+          w.document.write(`<!DOCTYPE html><html><head><meta charset="utf-8"><title>${escapeHtml(document.getElementById('paystubMonthTitle').textContent)}</title><style>body{font-family:sans-serif;padding:24px;color:#0f172a;}h2{text-align:center;margin-bottom:16px;}table{width:100%;border-collapse:collapse;font-size:12px;text-align:center;margin-bottom:16px;}th,td{border:1px solid #334155;padding:8px;}th{background:#f8fafc;}</style></head><body>${area.innerHTML}</body></html>`);
           w.document.close();
           w.focus();
           setTimeout(() => { try { w.print(); } catch (e) {} }, 250);
@@ -3391,7 +3403,7 @@
       }
       box.classList.remove('hidden');
       box.innerHTML = list.map(p =>
-        `<button type="button" data-saved-key="${p.name.toLowerCase().replace(/"/g, '&quot;')}" class="px-2.5 py-1 rounded-full bg-indigo-50 border border-indigo-200 text-[11px] font-semibold text-indigo-700 hover:bg-indigo-100">👤 ${p.name}</button>`
+        `<button type="button" data-saved-key="${escapeHtml(p.name.toLowerCase())}" class="px-2.5 py-1 rounded-full bg-indigo-50 border border-indigo-200 text-[11px] font-semibold text-indigo-700 hover:bg-indigo-100">👤 ${escapeHtml(p.name)}</button>`
       ).join('');
       box.querySelectorAll('[data-saved-key]').forEach(btn => {
         btn.addEventListener('click', () => {
@@ -3570,7 +3582,7 @@
       const resolvedName = (state.userName || getSavedUserName() || auth.displayName || (auth.email ? auth.email.split('@')[0] : 'User')).trim();
       const payloadStr = JSON.stringify({
         version: 1,
-        appVersion: 'vu7',
+        appVersion: 'vu8',
         exportedAt: nowIso,
         userName: resolvedName,
         email: auth.email || '',
@@ -3593,7 +3605,7 @@
               updatedAt: { stringValue: nowIso },
               userName: { stringValue: resolvedName },
               email: { stringValue: auth.email || '' },
-              appVersion: { stringValue: 'vu7' }
+              appVersion: { stringValue: 'vu8' }
             }
           })
         });
@@ -3648,12 +3660,13 @@
       if (!navigator.onLine) return;
       const cfg = getFbConfig();
       const auth = getFbAuth();
-      if (!cfg || !auth) return;
+      if (!cfg || !auth || !auth.localId) return;
+      const syncUid = auth.localId;
       const hasPending = localStorage.getItem(getScopedKey(PENDING_SYNC_KEY)) === '1';
       const localUpdated = localStorage.getItem(getScopedKey(UPDATED_AT_KEY)) || '';
       const localCount = Object.keys(state.entries || {}).length;
       const cloudRes = await fbDownloadFromFirestore(true);
-      if (!cloudRes) return;
+      if (!cloudRes || getActiveAuthUid() !== syncUid) return;
       if (cloudRes.notFound) {
         await fbUploadToFirestore(true);
         return;
