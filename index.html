@@ -389,7 +389,7 @@
       <div style="text-align:center;margin-top:14px;">
         <button id="gateForgotBtn" type="button" style="font-size:12px;font-weight:600;color:#4f46e5;">🔑 Password မေ့သွားပါသလား? (Reset Link ပို့ရန်)</button>
       </div>
-      <div id="gateVersionBadge" style="text-align:center;margin-top:10px;font-size:11px;font-weight:600;color:#94a3b8;">Version vu9</div>
+      <div id="gateVersionBadge" style="text-align:center;margin-top:10px;font-size:11px;font-weight:600;color:#94a3b8;">Version vu11</div>
     </div>
   </div>
 
@@ -413,7 +413,7 @@
           <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
         </button>
 
-        <!-- Admin Notices & 7:30 PM Reminder Button -->
+        <!-- Notifications & 7:30 PM Reminder Button -->
         <button id="hdrNotiBtn" type="button" title="Notices & OT Reminder" aria-label="Notices" class="relative inline-flex items-center justify-center w-9 h-9 rounded-xl bg-white border border-slate-200 text-slate-700 hover:bg-slate-100 shadow-sm text-base">
           <span>📮</span>
           <span id="hdrNotiDot" class="hidden absolute -top-1 -right-1 w-3 h-3 rounded-full bg-rose-500 ring-2 ring-white"></span>
@@ -1015,13 +1015,43 @@
     </div>
   </div>
 
-  <!-- Admin Notices & 7:30 PM Home Screen Reminder Modal -->
+  <!-- Mandatory First-Time Notification Allow Gate -->
+  <div id="notiAllowGate" class="hidden fixed inset-0 z-[90] bg-slate-900/75 backdrop-blur-sm flex items-center justify-center p-5 overscroll-contain">
+    <div class="bg-white rounded-3xl max-w-sm w-full shadow-2xl border border-slate-200 p-6 text-center space-y-4">
+      <div class="w-16 h-16 mx-auto rounded-2xl bg-indigo-600 flex items-center justify-center text-3xl shadow-lg shadow-indigo-500/30">🔔</div>
+      <div class="space-y-2">
+        <h3 class="text-xl font-extrabold text-slate-900 tracking-tight whitespace-nowrap">Notification ခွင့်ပြုချက်</h3>
+        <p class="text-xs text-slate-600 leading-relaxed">
+          အရေးကြီး Notification များ လက်ခံနိုင်ရန် Allow နှိပ်ပေးမှ App ကို ဆက်သုံးနိုင်ပါမည်။
+        </p>
+      </div>
+      <div class="flex items-center gap-3 text-left p-3 rounded-2xl bg-indigo-50/80 border border-indigo-200/80">
+        <div class="w-9 h-9 rounded-xl bg-indigo-600 text-white font-black text-base flex items-center justify-center shrink-0">₩</div>
+        <div class="min-w-0">
+          <div class="text-[11px] font-extrabold text-indigo-900">KR Salary · 7:30 PM</div>
+          <div class="text-xs font-bold text-slate-800 truncate">ဒီနေ့ OT မှတ်ပီးပီလား🤩</div>
+        </div>
+      </div>
+      <div id="notiGateMsg" class="hidden text-[11px] font-bold text-rose-600 bg-rose-50 border border-rose-200 rounded-xl px-3 py-2 leading-relaxed"></div>
+      <button id="notiGateAllowBtn" type="button" class="w-full py-3.5 px-4 rounded-2xl bg-indigo-600 hover:bg-indigo-700 active:scale-[0.99] text-white text-sm font-extrabold shadow-lg shadow-indigo-600/25 transition">
+        🔔 Notification ခွင့်ပြုမည် (Allow)
+      </button>
+      <button id="notiGateFallbackBtn" type="button" class="hidden w-full py-2.5 px-4 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition">
+        App ကို ဆက်သုံးမည်
+      </button>
+      <p class="text-[11px] text-slate-400 leading-relaxed">
+        ※ Allow ပြီးနောက် မကြိုက်ပါက App ထဲရှိ 📮 ခလုတ်ထဲတွင် အချိန်မရွေး ပြန်ပိတ်နိုင်ပါသည်။
+      </p>
+    </div>
+  </div>
+
+  <!-- Notifications & 7:30 PM Home Screen Reminder Modal -->
   <div id="notiModal" class="hidden fixed inset-0 z-50 bg-slate-900/50 flex items-center justify-center p-4 overscroll-contain">
     <div class="bg-white rounded-2xl max-w-md w-full shadow-2xl border border-slate-200 overflow-hidden flex flex-col max-h-[88vh]">
       <div class="flex items-center justify-between px-4 py-3 bg-slate-50 border-b border-slate-200 shrink-0">
         <div class="flex items-center gap-2">
           <span class="text-lg">📮</span>
-          <h3 class="text-sm font-extrabold text-slate-900">အသိပေးချက်များ &amp; OT Reminder</h3>
+          <h3 class="text-sm font-extrabold text-slate-900">Notification</h3>
         </div>
         <div class="flex items-center gap-1.5">
           <button id="refreshNotiBtn" type="button" class="px-2 py-1 rounded-lg bg-white border border-slate-200 text-xs font-bold text-slate-600 hover:bg-slate-100" title="Refresh">↻</button>
@@ -1034,8 +1064,8 @@
         <div class="p-3.5 rounded-2xl bg-indigo-50/80 border border-indigo-200 space-y-2.5">
           <div class="flex items-start justify-between gap-2">
             <div>
-              <div class="text-xs font-extrabold text-indigo-900">⏰ ညနေ 7:30 PM OT သတိပေးချက်</div>
-              <div class="text-[11px] text-indigo-700 mt-0.5">“ဒီနေ့ OT မှတ်ပီးပီလား🤩” ကို ဖုန်း Home Screen မှာ popup ကျအောင် ဖွင့်ထားနိုင်ပါသည်</div>
+              <div class="text-xs font-extrabold text-indigo-900">🔔 Home Screen Notification</div>
+              <div class="text-[11px] text-indigo-700 mt-0.5">“ဒီနေ့ OT မှတ်ပီးပီလား🤩” နှင့် အရေးကြီး Notification များကို ဖွင့်/ပိတ် လုပ်နိုင်ပါသည်</div>
             </div>
             <span id="notiPermBadge" class="shrink-0 text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-200 text-slate-700">OFF</span>
           </div>
@@ -1048,11 +1078,11 @@
           </button>
         </div>
 
-        <!-- Admin Notices List -->
+        <!-- Notifications List -->
         <div>
-          <div class="text-xs font-extrabold text-slate-700 mb-2">📢 Admin မှ အသိပေးချက်များ</div>
+          <div class="text-xs font-extrabold text-slate-700 mb-2">📢 Notification</div>
           <div id="adminNoticesList" class="space-y-2.5">
-            <div class="text-center text-xs text-slate-400 py-6">အသိပေးချက်များ စစ်ဆေးနေပါသည်...</div>
+            <div class="text-center text-xs text-slate-400 py-6">Notification စစ်ဆေးနေပါသည်...</div>
           </div>
         </div>
       </div>
@@ -1225,7 +1255,7 @@
         updModalBody: 'ဗားရှင်းအသစ် ထွက်ရှိထားပါသည်။ အခုပဲ Update တင်မလား? (မှတ်တမ်းများ မပျောက်ပါ)',
         updYesBtn: 'Yes (တင်မည်)',
         updNoBtn: 'No (နောက်မှ)',
-        versionLabel: 'ယခု Version vu9',
+        versionLabel: 'ယခု Version vu11',
         logoutBtnText: 'Logout ထွက်မည်',
 
         appTitle: 'ကိုရီးယား လစာတွက် ပြက္ခဒိန်',
@@ -1368,7 +1398,7 @@
         updModalBody: 'A new version is ready. Would you like to update now? (Your records are safe)',
         updYesBtn: 'Yes (Update)',
         updNoBtn: 'No (Later)',
-        versionLabel: 'Current Version vu9',
+        versionLabel: 'Current Version vu11',
         logoutBtnText: 'Logout',
 
         appTitle: 'Korea Salary Calendar',
@@ -1511,7 +1541,7 @@
         updModalBody: '새 버전이 출시되었습니다. 지금 업데이트하시겠습니까? (기록은 안전합니다)',
         updYesBtn: '예 (업데이트)',
         updNoBtn: '아니오 (나중에)',
-        versionLabel: '현재 버전 vu9',
+        versionLabel: '현재 버전 vu11',
         logoutBtnText: '로그아웃',
 
         appTitle: '한국 급여 계산 캘린더',
@@ -1653,7 +1683,7 @@
         updModalBody: 'नयाँ भर्सन तयार छ। के अहिले अपडेट गर्ने? (तपाईंको रेकर्ड सुरक्षित रहन्छ)',
         updYesBtn: 'हो (अपडेट)',
         updNoBtn: 'होइन (पछि)',
-        versionLabel: 'हालको भर्सन vu9',
+        versionLabel: 'हालको भर्सन vu11',
         logoutBtnText: 'लगआउट',
 
         appTitle: 'कोरिया तलब क्यालेन्डर',
@@ -1876,7 +1906,7 @@
         if (location.protocol === 'http:' || location.protocol === 'https:') {
           document.getElementById('pwaManifest').href = './manifest.json';
 
-          const CURRENT_APP_VER = 'vu9';
+          const CURRENT_APP_VER = 'vu11';
           const STAGED_CACHE_NAME = 'kr-salary-staged-update';
           const STAGED_VER_KEY = 'kr_staged_update_ver';
           let _pendingServerVer = null;
@@ -2124,7 +2154,7 @@
         const uid = getActiveAuthUid();
         const scopedKey = getScopedKey(STORAGE_KEY, uid);
         let raw = localStorage.getItem(scopedKey);
-        // One-time safe migration for existing logged-in user upgrading from vu4 -> vu9
+        // One-time safe migration for existing logged-in user upgrading from vu4 -> vu11
         if (!raw && uid && !localStorage.getItem('kr_salary_legacy_migrated_v5')) {
           const legacyRaw = localStorage.getItem(STORAGE_KEY);
           if (legacyRaw) {
@@ -2335,7 +2365,7 @@
       _setTxt('updNoBtn', tr.updNoBtn);
       _setTxt('gateVersionBadge', tr.versionLabel);
       const _stVer = (() => { try { return localStorage.getItem('kr_staged_update_ver') || ''; } catch (e) { return ''; } })();
-      if (_stVer && _stVer !== 'vu9') {
+      if (_stVer && _stVer !== 'vu11') {
         _setTxt('appVersionBadge', '⬇️ ' + _stVer + ' Ready (Tap to Update)');
       } else {
         _setTxt('appVersionBadge', '🏷️ ' + tr.versionLabel);
@@ -3519,7 +3549,7 @@
     let cachedAdminNotices = [];
 
     function isDailyNotiEnabled() {
-      try { return localStorage.getItem(NOTI_ENABLED_KEY) === '1'; } catch (e) { return false; }
+      try { return localStorage.getItem(NOTI_ENABLED_KEY) !== '0'; } catch (e) { return true; }
     }
 
     function updateNotiPermUI() {
@@ -3653,7 +3683,7 @@
       const box = document.getElementById('adminNoticesList');
       if (!box) return;
       if (!cachedAdminNotices.length) {
-        box.innerHTML = '<div class="text-center text-xs text-slate-400 py-6 bg-slate-50 rounded-xl border border-slate-100">Admin မှ အသိပေးချက် အသစ် မရှိသေးပါ</div>';
+        box.innerHTML = '<div class="text-center text-xs text-slate-400 py-6 bg-slate-50 rounded-xl border border-slate-100">Notification အသစ် မရှိသေးပါ</div>';
         return;
       }
       let lastRead = '';
@@ -3663,7 +3693,7 @@
         return `
           <div class="p-3 rounded-xl bg-slate-50 border ${isNew ? 'border-indigo-300 bg-indigo-50/40' : 'border-slate-200'}">
             <div class="flex items-start justify-between gap-2">
-              <div class="text-xs font-extrabold text-slate-900">${escapeHtml(n.title || 'Admin Notice')}</div>
+              <div class="text-xs font-extrabold text-slate-900">${escapeHtml(n.title || 'Notification')}</div>
               ${isNew ? '<span class="shrink-0 text-[10px] font-bold px-1.5 py-0.5 rounded-full bg-rose-500 text-white">NEW</span>' : ''}
             </div>
             <div class="text-xs text-slate-700 mt-1 whitespace-pre-wrap leading-relaxed">${escapeHtml(n.body || '')}</div>
@@ -3702,7 +3732,7 @@
           if (newest.id && newest.id !== lastPushed) {
             try { localStorage.setItem(NOTI_LAST_PUSHED_KEY, newest.id); } catch (e) {}
             if (lastPushed) {
-              showSystemNotification('📮 ' + (newest.title || 'Admin Notice'), newest.body || '', 'admin-noti-' + newest.id);
+              showSystemNotification('📮 ' + (newest.title || 'Notification'), newest.body || '', 'admin-noti-' + newest.id);
             }
           }
         }
@@ -3833,7 +3863,7 @@
       const resolvedName = (state.userName || getSavedUserName() || auth.displayName || (auth.email ? auth.email.split('@')[0] : 'User')).trim();
       const payloadStr = JSON.stringify({
         version: 1,
-        appVersion: 'vu9',
+        appVersion: 'vu11',
         exportedAt: nowIso,
         userName: resolvedName,
         email: auth.email || '',
@@ -3856,7 +3886,7 @@
               updatedAt: { stringValue: nowIso },
               userName: { stringValue: resolvedName },
               email: { stringValue: auth.email || '' },
-              appVersion: { stringValue: 'vu9' }
+              appVersion: { stringValue: 'vu11' }
             }
           })
         });
@@ -4523,7 +4553,7 @@
         if (e.target.id === 'langPickerModal') _closeLangModal();
       });
 
-      // 📮 Admin Notices & 7:30 PM Reminder events
+      // 📮 Notifications & 7:30 PM Reminder events
       const _openNotiModal = () => {
         updateNotiPermUI();
         renderAdminNoticesList();
@@ -4565,7 +4595,7 @@
         if (perm === 'granted') {
           try { localStorage.setItem(NOTI_ENABLED_KEY, '1'); } catch (e) {}
           updateNotiPermUI();
-          showToast('🔔 ညနေ 7:30 PM Home Screen Noti ဖွင့်ပြီးပါပြီ');
+          showToast('🔔 Home Screen Notification ဖွင့်ပြီးပါပြီ');
           await showSystemNotification('KR Salary Calendar', 'ဒီနေ့ OT မှတ်ပီးပီလား🤩 (7:30 PM Noti အသင့်ဖြစ်ပါပြီ)', 'kr-noti-welcome');
           checkDaily730Reminder();
         } else {
@@ -4586,6 +4616,77 @@
         await showSystemNotification('KR Salary Calendar', 'ဒီနေ့ OT မှတ်ပီးပီလား🤩', 'kr-noti-test-' + Date.now());
       });
       document.getElementById('addDailyIcsBtn').addEventListener('click', downloadDaily730IcsReminder);
+
+      // Mandatory First-Time Notification Allow Gate (unlocks app once granted; user can toggle OFF anytime inside 📮)
+      const _syncNotiAllowGate = () => {
+        const gate = document.getElementById('notiAllowGate');
+        const msg = document.getElementById('notiGateMsg');
+        const allowBtn = document.getElementById('notiGateAllowBtn');
+        const fallbackBtn = document.getElementById('notiGateFallbackBtn');
+        if (!gate) return;
+        const supported = ('Notification' in window);
+        if (!supported) {
+          // Plain iOS Safari (not yet Added to Home Screen) lacks Web Notification API — show info & let user continue safely
+          try {
+            if (localStorage.getItem('kr_noti_unsupported_ack') === '1') {
+              gate.classList.add('hidden');
+              return;
+            }
+          } catch (e) {}
+          if (msg) {
+            msg.textContent = 'iPhone တွင် Safari → Share → Add to Home Screen လုပ်ပြီးဖွင့်မှ Notification Allow ခလုတ် ပေါ်ပါမည်။';
+            msg.classList.remove('hidden');
+          }
+          if (allowBtn) allowBtn.classList.add('hidden');
+          if (fallbackBtn) fallbackBtn.classList.remove('hidden');
+          gate.classList.remove('hidden');
+          return;
+        }
+        if (Notification.permission === 'granted') {
+          gate.classList.add('hidden');
+          return;
+        }
+        if (allowBtn) allowBtn.classList.remove('hidden');
+        if (fallbackBtn) fallbackBtn.classList.add('hidden');
+        if (Notification.permission === 'denied' && msg) {
+          msg.textContent = '⚠️ Notification ကို ပိတ်ထားမိပါသည် — ဖုန်း Settings → Notifications ထဲတွင် Allow ပြန်ဖွင့်ပြီး အောက်ကခလုတ်ကို ပြန်နှိပ်ပေးပါ။';
+          msg.classList.remove('hidden');
+        } else if (msg) {
+          msg.classList.add('hidden');
+        }
+        gate.classList.remove('hidden');
+      };
+
+      const _notiGateAllowBtn = document.getElementById('notiGateAllowBtn');
+      if (_notiGateAllowBtn) {
+        _notiGateAllowBtn.addEventListener('click', async () => {
+          if (!('Notification' in window)) { _syncNotiAllowGate(); return; }
+          try {
+            const perm = await Notification.requestPermission();
+            if (perm === 'granted') {
+              try { localStorage.setItem(NOTI_ENABLED_KEY, '1'); } catch (e) {}
+              updateNotiPermUI();
+              _syncNotiAllowGate();
+              showToast('🔔 Notification ခွင့်ပြုပြီးပါပြီ (📮 ထဲတွင် အချိန်မရွေး ပြန်ပိတ်နိုင်သည်)');
+              await showSystemNotification('KR Salary Calendar', 'ဒီနေ့ OT မှတ်ပီးပီလား🤩', 'kr-noti-welcome');
+              checkDaily730Reminder();
+            } else {
+              _syncNotiAllowGate();
+            }
+          } catch (e) {
+            _syncNotiAllowGate();
+          }
+        });
+      }
+      const _notiGateFallbackBtn = document.getElementById('notiGateFallbackBtn');
+      if (_notiGateFallbackBtn) {
+        _notiGateFallbackBtn.addEventListener('click', () => {
+          try { localStorage.setItem('kr_noti_unsupported_ack', '1'); } catch (e) {}
+          const gate = document.getElementById('notiAllowGate');
+          if (gate) gate.classList.add('hidden');
+        });
+      }
+      _syncNotiAllowGate();
 
       // Auto-check 7:30 PM reminder & Admin notices periodically
       updateNotiPermUI();
